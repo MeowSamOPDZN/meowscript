@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meowscript"
-version = "0.5.0"
+version = "0.6.0"
 description = "Make a website the easy way - heading**Hello** becomes a real web page"
 readme = "README.md"
 license = { text = "MIT" }
