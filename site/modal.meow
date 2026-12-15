@@ -1,30 +1,63 @@
-title**Modal - Serverless cloud for AI**
-desc**Run AI workloads in the cloud with one decorator**
+// Modal homepage recreation in MeowScript, for learning
+// every section of the real page, one easy line at a time
+title**Modal: The platform for production AI**
+desc**Cloud infrastructure for teams that train models, build agents, and serve AI applications at scale**
 template**modal**
-banner**H100 GPUs now available | See pricing | #pricing**
-nav**Modal | Product #product | Pricing #pricing | Docs # | Blog # | Start free #**
-badge**Serverless GPUs, zero infra**
-hero**Run AI code in the cloud | Add one decorator. We handle GPUs, scaling and cold starts. You just write Python. | Start building free | # | Read the docs | #**
-logos**Ramp, Suno, Quora, Scale, Harvey, Decagon**
-section**It feels local. It runs at scale. | Your code, our cloud**
-code**import modal\n\napp = modal.App("my-app")\n\n@app.function(gpu="H100")\ndef train():\n    print("training on a real GPU")\n\n# run it: modal run app.py**
-feature**⚡ Sub-second starts | Containers boot faster than your coffee cools**
-feature**🖥️ Every GPU | T4 to H100, pick per function**
-feature**📈 Autoscaling | 0 to 1000 containers, then back to zero**
-feature**💸 Pay per second | Idle time costs nothing**
-feature**🔒 Secure by default | Isolated containers, SOC 2**
-feature**🐍 Pure Python | No YAML, no Dockerfiles, no Kubernetes**
-stat**99.99% | Uptime**
-stat**40k+ | Developers**
-stat**1B+ | Function calls**
-section**Pricing | Honest, per-second pricing**
-price**Starter | $0 | $30 free credits, Community support, T4 GPUs | Start free | #**
-price**Team ⭐ | $100/mo | H100 access, Team seats, Priority support | Go Team | #**
-price**Enterprise | Custom | SSO, Dedicated cloud, SLA | Talk to us | #**
-review**We deleted our whole infra folder | Engineering lead | AI startup**
-review**From laptop to 500 GPUs in a day | ML engineer | Research lab**
-faq**Do I manage servers? | No. You write functions, we run them**
-faq**What GPUs can I use? | T4, A10G, A100 and H100**
-faq**Can I cancel anytime? | Yes, usage billing stops when you stop**
-cta**Ship your first job today | Free credits, no card needed | Start free | #**
-footer**Modal | Serverless cloud for AI | Product #product | Pricing #pricing | Docs # | Blog #**
+banner**GLM 5.4 is now on Model APIs: GPT-6 Sol class intelligence at up to 200 tok/s | Learn more | #**
+nav**◆ Modal | Inference #inference | Sandboxes #sandboxes | Training #training | Pricing #pricing | Docs #docs | Get started #**
+hero**Building blocks\nfor ~production AI~ | Cloud infrastructure for teams that train models, build agents, and serve AI applications at scale. | Get started | # | Contact us | #**
+dotart**cube:Inference, layers:Sandboxes, paw:Model APIs, blob:Training**
+logos**◐ Linear, LEGORA, ➤ DOORDASH**
+label**Container infrastructure**
+band**Container infrastructure that won't box you in | One platform for inference, agents, training and plain old compute.**
+label**Inference**
+band**Accelerating inference from endpoint to engine | Build, serve, and scale inference apps however your workload demands.**
+terminal**terminal | $ modal deploy app.py\n✓ Deployed in 4.2s\n✓ Endpoint live: https://app.modal.run**
+chips**Qwen, DeepSeek, Kimi, GLM, Llama**
+feature**Serverless model APIs | OpenAI-compatible endpoints, fast out of the box**
+feature**Deploy dedicated inference | Isolated, autoscaling compute shaped to your traffic**
+feature**Serve custom stacks | Bring your whole inference stack, we run the infra**
+small**Frontier model APIs, ready to call**
+label**Sandboxes**
+band**Computers for agents | Secure sandboxes for RL rollouts and interactive coding agents, built to scale.**
+terminal**python | sandbox = modal.Sandbox.create(app=app)\nsandbox.exec("python", "agent.py")**
+feature**Built for scale | Over a million sandboxes in under a minute, up to 1M at once**
+feature**Active-resource pricing | Burst to your peak, pay only for what you use**
+feature**Consistently fast | Sub-second starts on large custom images**
+label**Training**
+band**Reinforcement learning and research at scale | From one GPU to multi-node runs, capacity handled for you.**
+code**import modal\n\napp = modal.App("train")\n\n@app.function(gpu="H100")\ndef train():\n    run_fine_tune()**
+feature**Fine-tune on any framework | RL, SFT, LoRA and full fine-tunes, instant resources**
+feature**Battle-tested OSS infra | Works out of the box with slime, Miles and friends**
+feature**Elastic single or multi-node | Nearly instant GPU capacity, single or many nodes**
+label**Compute**
+band**Build complex, compute-heavy applications. | Cloud compute that feels like local development.**
+feature**Massively parallel compute | Fan out over thousands of GPUs, fully parallel**
+feature**Async batch jobs | Long-running work runs in the background**
+feature**API gateways | Any function becomes an HTTPS endpoint that idles at zero**
+section**Infrastructure reimagined for the demands of AI workloads | Learn more below**
+numrow**1 | Powerful primitives for end-to-end systems | Functions, Sandboxes and Servers, plus state and networking tools**
+numrow**2 | CDN-style storage for models and weights | Images, weights and datasets load at full bandwidth everywhere**
+numrow**3 | Fast container scheduling and startup | A custom runtime built for large images and GPU scheduling**
+section**Capacity that scales with your ambition | GPUs when you need them, zero when you don't**
+feature**Globally distributed capacity | 20+ clouds, routed to the right hardware and region**
+feature**True, on-demand autoscaling | Burst to thousands of GPUs, then back to zero**
+feature**Any GPU, any time | The right resource in seconds, no quota requests**
+feature**Automated fleet health | Continuous checks drain bad hardware before it bites**
+section**Production-ready from day one | From writing code to monitoring everything along the way**
+feature**Security and compliance | Isolation, RBAC, audit logs, SOC 2 Type II, HIPAA ready**
+feature**Out-of-the-box observability | Logs and metrics per function, export to OpenTelemetry**
+dash**Containers 108, GPU Utilization 94%, Live H100s 74, Time 05:17am**
+feature**Maximum GPU utilization, billed by the second | Pay only while your code runs, with cost controls built in**
+light****
+quote**Modal helps our teams take AI apps from experiment to production, across inference, sandboxes and compute | Andy Fang, Co-founder, DoorDash**
+logos**◐ Linear, LEGORA, ➤ DOORDASH, Ramp, Suno, Quora**
+label**Latest updates**
+update**Dec 2026 | GLM 5.4 on Model APIs | GPT-6 Sol class intelligence at up to 200 tok/s**
+update**Nov 2026 | Training at scale | Multi-node runs without the cluster headache**
+update**Oct 2026 | Sandboxes for agents | A million computers for your agents**
+end****
+dotart**blob**
+bigcta**Ship your first app in minutes | Start free, scale when it works | Get started | # | Contact us | #**
+footcols**Product: Inference #inference, Sandboxes #sandboxes, Training #training, Pricing #pricing; Company: About #, Blog #, Careers #; Resources: Docs #docs, Examples #, Changelog #; Legal: Privacy #, Terms #, Security #**
+footer**◆ Modal | Building blocks for production AI | Pricing #pricing | Docs #docs**
