@@ -1,0 +1,23 @@
+title**Compute Cloud**
+desc**Run code anywhere, pay only for seconds**
+template**modal**
+banner**New GPUs are live | See them | #**
+nav**Compute | Product #product | Pricing #pricing | Docs # | Start free #**
+badge**Serverless GPUs**
+hero**Run any code in the cloud | No servers to manage. Write code, we run it, you pay for seconds. | Start building | # | Read docs | #**
+logos**Acme, Globex, Initech, Umbrella**
+section**Why teams switch | Built for heavy jobs**
+feature**⚡ Fast starts | Containers boot in under a second**
+feature**🖥️ Big GPUs | H100s when you need them**
+feature**💸 Pay per second | Idle time is free**
+stat**99.99% | Uptime**
+stat**40k+ | Developers**
+stat**12 | Regions**
+section**Pricing | Simple and honest**
+price**Starter | $0 | 5 hours free, Community support | Start | #**
+price**Pro ⭐ | $20/mo | Unlimited jobs, Priority GPUs, Team seats | Go Pro | #**
+price**Enterprise | Custom | SSO, Dedicated support, SLA | Talk to us | #**
+faq**Do I manage servers? | No, we handle everything**
+faq**Can I cancel anytime? | Yes, one click**
+cta**Ship your first job today | Free to start, no card needed | Start free | #**
+footer**Compute | Run code anywhere | Product # | Pricing #pricing | Docs #**
