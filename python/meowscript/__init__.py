@@ -8,7 +8,7 @@ import datetime
 import html as _html
 import re
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 THEMES = {
     "light": dict(bg="#fff8f0", fg="#23202b", accent="#7c4dff", accent2="#ff8fab", card="#ffffff", muted="#6b6478", line="#eadff2"),
@@ -77,7 +77,7 @@ CSS = r'''
   .dotart-grid.one{grid-template-columns:1fr;max-width:430px}
   .dotart{margin:0;text-align:center;color:__ACC__}
   .dotart svg{width:100%;max-width:360px;height:auto;filter:drop-shadow(0 0 9px __ACC__88);animation:dotglow 3.2s ease-in-out infinite alternate}
-  .dotart svg text{font:9.5px ui-monospace,monospace;fill:currentColor}
+  .dotart svg text{font:12px ui-monospace,monospace;fill:currentColor}
   .dotart-cap{text-align:center}
   @keyframes dotglow{from{opacity:.82}to{opacity:1}}
   .hero{padding:64px 10px 44px;text-align:__HALIGN__}
@@ -177,6 +177,41 @@ CSS = r'''
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:__RADIUS__}
   hr{border:0;border-top:2px solid __LINE__;margin:40px 0}
   .space{height:26px}.big-space{height:72px}
+
+  .label{font:600 12px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:__ACC__;margin:76px 0 12px;text-align:left}
+  .band-head{text-align:left;max-width:860px;margin:14px 0 22px}
+  .band-head h2{font-size:clamp(32px,5vw,54px);letter-spacing:-.03em;line-height:1.08;margin:0 0 14px}
+  .band-head p{color:__MUTED__;font-size:20px;margin:0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;text-align:left}
+  .chips span{border:1px solid __LINE__;border-radius:999px;padding:6px 15px;font:600 13px ui-monospace,monospace;color:__MUTED__;background:__CARD__}
+  .terminal{background:#050805;border:1px solid #262626;border-radius:14px;text-align:left;overflow:hidden;margin:26px 0}
+  .term-head{padding:11px 16px;border-bottom:1px solid #1e1e1e;color:#8a8a8a;font:12px ui-monospace,monospace;display:flex;gap:8px;align-items:center}
+  .term-head i{width:10px;height:10px;border-radius:50%;background:#2e2e2e;display:inline-block}
+  .terminal pre{background:none;border:0;margin:0;color:#d9ffd2;font:14px/1.75 ui-monospace,monospace}
+  .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:__LINE__;border:1px solid __LINE__;border-radius:14px;overflow:hidden;margin:26px 0;text-align:left}
+  .dash div{background:__CARD__;padding:22px}
+  .dash strong{display:block;font-size:34px;letter-spacing:-.02em}
+  .dash span{color:__MUTED__;font:600 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+  .lightband{width:100vw;margin:80px calc(50% - 50vw);padding:76px max(22px,calc(50vw - 538px));background:#e9eee5;color:#101510;text-align:left}
+  .lightband .card{background:#f5f8f2;border-color:#d3dccf;color:#101510}
+  .lightband .card p,.lightband .muted,.lightband .small,.lightband .band-head p{color:#5a665a}
+  .lightband blockquote{border-color:__ACC__;color:#101510;max-width:none;font-size:clamp(24px,3.4vw,36px);line-height:1.35}
+  .lightband .logos{color:#101510;opacity:.6;justify-content:space-between}
+  .numrow{display:grid;grid-template-columns:70px 1fr 1.25fr;gap:26px;padding:32px 0;border-top:1px solid __LINE__;text-align:left;align-items:start}
+  .numrow b{font:600 15px ui-monospace,monospace;color:__ACC__}
+  .numrow h3{font-size:25px;letter-spacing:-.02em}
+  .numrow p{color:__MUTED__;margin:0}
+  @media(max-width:720px){.numrow{grid-template-columns:42px 1fr}.numrow p{grid-column:2}}
+  .bigcta{text-align:center;padding:96px 10px 26px}
+  .bigcta h2{font-size:clamp(42px,6.5vw,68px);letter-spacing:-.035em;line-height:1.05;margin:0 0 16px}
+  .bigcta p{color:__MUTED__;font-size:20px}
+  .footcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:30px;text-align:left;margin:56px 0 24px;padding-top:44px;border-top:1px solid __LINE__}
+  .footcols h4{font:600 11px ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:__MUTED__;margin:0 0 14px}
+  .footcols a{display:block;color:__FG__;text-decoration:none;padding:5px 0;font-size:15px;opacity:.85}
+  .update-card{overflow:hidden;padding:0}
+  .update-card .wave{height:118px;background:radial-gradient(420px 120px at 20% 120%,__ACC__cc,transparent),radial-gradient(420px 140px at 85% -20%,__ACC2__99,transparent),linear-gradient(120deg,#0a140a,#173d17)}
+  .update-card .in{padding:22px}
+  .dotart figcaption{font:600 11px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:__MUTED__;margin-top:8px}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
   .reveal.in{opacity:1;transform:none}
   .grid,.gallery{gap:__GAP__px}
@@ -279,21 +314,22 @@ def _in_shape(shape, x, y):
     return None
 
 
-def _dot_art(shape):
+def _dot_art(shape, label=""):
     chars = ["\u2022", "*", "\u2726", "\u25cb", "Y"]
     out = ""
-    for gy in range(28):
-        for gx in range(28):
-            x, y = (gx - 13.5) / 13.5, (gy - 13.5) / 13.5
+    for gy in range(22):
+        for gx in range(22):
+            x, y = (gx - 10.5) / 10.5, (gy - 10.5) / 10.5
             inside = _in_shape(shape, x, y)
             if inside is None:
                 return None
             h = (gx * 73 + gy * 149 + len(shape) * 31) % 97
             if not inside or h % 17 == 0:
                 continue
-            out += (f'<text x="{12 + gx * 6.5:.1f}" y="{16 + gy * 6.5:.1f}" '
+            out += (f'<text x="{14 + gx * 8:.0f}" y="{18 + gy * 8:.0f}" '
                     f'opacity="{.45 + (h % 55) / 100:.2f}">{chars[h % 5]}</text>')
-    return f'<figure class="dotart"><svg viewBox="0 0 200 200" role="img" aria-label="{shape} dot art">{out}</svg></figure>'
+    cap = f"<figcaption>{_esc(label)}</figcaption>" if label else ""
+    return f'<figure class="dotart"><svg viewBox="0 0 200 200" role="img" aria-label="{shape} dot art">{out}</svg>{cap}</figure>'
 
 
 def _url(u):
@@ -332,10 +368,10 @@ def compile(source):
     body = []
     group = None
 
-    grouped = ["card", "feature", "price", "stat", "review", "testimonial", "product", "team", "step", "tab", "faq", "gallery", "logos"]
+    grouped = ["card", "feature", "price", "stat", "review", "testimonial", "product", "team", "step", "tab", "faq", "gallery", "logos", "update"]
     classes = dict(card="grid", feature="grid", price="grid pricing", stat="stats", review="grid",
                    product="grid shop-grid", team="grid", step="grid steps", tab="tabs", faq="faq",
-                   gallery="gallery", logos="logos")
+                   gallery="gallery", logos="logos", update="grid")
 
     def flush():
         nonlocal group
@@ -456,7 +492,7 @@ def compile(source):
             push(f'<div class="grid" style="grid-template-columns:repeat({n},1fr)">')
         elif word == "end":
             if stack:
-                stack.pop(); body.append("</div>")
+                body.append("</section>" if stack.pop() == "light" else "</div>")
             else:
                 warnings.append("end** with nothing open")
         elif word == "nav":
@@ -474,8 +510,9 @@ def compile(source):
             inner = _pretty(parts[0]) + extra
             push(f'<div class="banner"><div class="banner-track"><span>{inner}</span><span aria-hidden="true">{inner}</span></div></div>')
         elif word in ("dotart", "asciiart", "art"):
-            shapes = [s.strip().lower() for s in parts[0].split(",") if s.strip()]
-            arts = [_dot_art(s) for s in shapes]
+            shapes = [s.strip() for s in parts[0].split(",") if s.strip()]
+            arts = [_dot_art(b[0].strip().lower(), b[1].strip() if len(b) > 1 else "")
+                    for b in (s.split(":") for s in shapes)]
             if not shapes or None in arts:
                 warnings.append("unknown shape in: " + text + " (try cube, layers, paw, blob, circle, heart, star, wave)")
             else:
@@ -564,6 +601,49 @@ def compile(source):
         elif word == "logos":
             add_group("logos", "".join(f"<span>{_pretty(n.strip())}</span>" for n in text.split(",")))
 
+        elif word in ("label", "kicker"):
+            push(f'<div class="label reveal">{_pretty(text)}</div>')
+        elif word == "band":
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            push(f'<div class="band-head reveal"><h2>{_pretty(p(0))}</h2>{sub}</div>')
+        elif word == "chips":
+            push('<div class="chips reveal">' + "".join(
+                f"<span>{_pretty(c.strip())}</span>" for c in text.split(",")) + "</div>")
+        elif word == "terminal":
+            push(f'<div class="terminal reveal"><div class="term-head"><i></i><i></i><i></i>'
+                 f'<span>{_pretty(p(0) or "terminal")}</span></div>'
+                 f'<pre>{_esc(p(1).replace(chr(92) + "n", chr(10)))}</pre></div>')
+        elif word in ("dash", "dashboard"):
+            cells = []
+            for c in text.split(","):
+                b = c.strip().split()
+                v = b.pop() if b else ""
+                cells.append(f"<div><strong>{_pretty(v)}</strong><span>{_pretty(' '.join(b))}</span></div>")
+            push(f'<div class="dash reveal">{"".join(cells)}</div>')
+        elif word in ("light", "lightband"):
+            stack.append("light")
+            push('<section class="lightband">')
+        elif word == "numrow":
+            push(f'<div class="numrow reveal"><b>{_pretty(p(0))}</b><h3>{_pretty(p(1))}</h3><p>{_pretty(p(2))}</p></div>')
+        elif word == "update":
+            add_group("update", f'<div class="card update-card"><div class="wave"></div><div class="in">'
+                                f'<p class="small">{_pretty(p(0))}</p><h3>{_pretty(p(1))}</h3><p>{_pretty(p(2))}</p></div></div>')
+        elif word == "bigcta":
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            b1 = f'<a class="btn white" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
+            b2 = f'<a class="btn dark" href="{_url(p(5))}">{_pretty(p(4))}</a>' if p(4) else ""
+            push(f'<section class="bigcta reveal"><h2>{_pretty(p(0))}</h2>{sub}'
+                 f'<div class="hero-btns" style="justify-content:center">{b1}{b2}</div></section>')
+        elif word == "footcols":
+            cols = []
+            for c in [c.strip() for c in text.split(";") if c.strip()]:
+                bits = c.split(":")
+                links = []
+                for l in (bits[1] if len(bits) > 1 else "").split(","):
+                    name, url = _link_bits(l.strip())
+                    links.append(f'<a href="{_url(url)}">{_pretty(name)}</a>')
+                cols.append(f'<div><h4>{_pretty(bits[0].strip())}</h4>{"".join(links)}</div>')
+            push(f'<div class="footcols reveal">{"".join(cols)}</div>')
         elif word == "cta":
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
             btn = f'<a class="btn light" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
@@ -629,8 +709,7 @@ def compile(source):
             warnings.append("unknown word: " + word)
     flush()
     while stack:
-        stack.pop()
-        body.append("</div>")
+        body.append("</section>" if stack.pop() == "light" else "</div>")
 
     page_bg, page_fg = bg or theme["bg"], fg or theme["fg"]
     acc = accent or theme["accent"]
@@ -680,7 +759,7 @@ def compile(source):
   .hero h1 .accent{{color:{acc}}}
   .hero-sub{{color:#c7c7c7;max-width:790px;font-size:clamp(19px,2.6vw,23px);line-height:1.45}}
   .hero-btns .btn{{background:#fff;color:#000;box-shadow:none;padding:16px 36px;font-weight:600}}
-  .hero-btns .btn.ghost{{background:#161616;color:#fff;border:1px solid #333}}
+  .hero-btns .btn.ghost,.hero-btns .btn.dark{{background:#161616;color:#fff;border:1px solid #333}}
   .logos{{justify-content:space-between;color:#e5e5e5;opacity:.55;font-size:27px;margin:54px 6px 12px}}
   .logos span:nth-child(2){{font-family:Georgia,serif;font-weight:500;letter-spacing:.16em}}
   .logos span:nth-child(3){{font-size:19px;letter-spacing:.2em}}
