@@ -1,0 +1,12 @@
+title**MeowBlog**
+desc**Write posts, get comments**
+template**blog**
+nav**MeowBlog | Posts # | Write # | Login #**
+heading**Stories from our studio**
+auth**email**
+posts**yes**
+comments**yes**
+likes**yes**
+newsletter**One post a week | No spam | Subscribe**
+admin**yes**
+footer**MeowBlog | write every week**
