@@ -8,7 +8,7 @@ import datetime
 import html as _html
 import re
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 THEMES = {
     "light": dict(bg="#fff8f0", fg="#23202b", accent="#7c4dff", accent2="#ff8fab", card="#ffffff", muted="#6b6478", line="#eadff2"),
@@ -45,7 +45,9 @@ CSS = r'''
   body{margin:0;font-family:__FONT__,system-ui,sans-serif;background:__BG__;color:__FG__;line-height:1.6}
   __GRID__
   __GLOW__
-  main{max-width:__WIDE__;margin:0 auto;padding:0 22px 80px;__CENTER__}
+  __KNOB_GRADIENT__
+  __KNOB_BGIMAGE__
+  main{max-width:__WIDE__;__PAD____ALIGN__margin:0 auto;padding:0 22px 80px;__CENTER__}
   h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.02em;margin:.35em 0}
   h2{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:1.4em 0 .4em}
   h3{font-size:21px;margin:0 0 8px}
@@ -159,6 +161,17 @@ CSS = r'''
   .space{height:26px}.big-space{height:72px}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
   .reveal.in{opacity:1;transform:none}
+  .grid,.gallery{gap:__GAP__px}
+  __KNOB_COLS__
+  .row-flex{display:flex;gap:__GAP__px;flex-wrap:wrap;align-items:stretch;margin:22px 0;text-align:left}
+  .row-flex>*{flex:1 1 240px}
+  .col-flex{display:flex;flex-direction:column;gap:__GAP__px}
+  .box{background:__CARD__;border:1px solid __LINE__;border-radius:__RADIUS__;padding:30px;margin:24px 0;text-align:left}
+  __KNOB_HOVER__
+  __KNOB_SHADOW__
+  __KNOB_STICKY__
+  __KNOB_ANIM__
+  __CUSTOMCSS__
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
   @media (max-width:720px){
     .burger{display:block;margin-left:auto}
@@ -237,6 +250,11 @@ def compile(source):
     center = False
     font_name = ""
     dark_toggle = False
+    # fine control knobs, all optional
+    knob = dict(gap=18, pad=0, width=0, radius="", cols=0, anim="fade", hover="lift",
+                align="", custom_css="", gradient="", bg_image="", shadow="", sticky=True)
+    stack = []
+    pending = {"class": "", "id": ""}
     body = []
     group = None
 
@@ -266,6 +284,14 @@ def compile(source):
             flush()
             group = (kind, [])
         group[1].append(html)
+
+    def push(html):
+        if pending["class"] or pending["id"]:
+            id_attr = f' id="{_esc(pending["id"])}"' if pending["id"] else ""
+            class_attr = f' class="{_esc(pending["class"])}"' if pending["class"] else ""
+            html = f"<div{id_attr}{class_attr}>{html}</div>"
+            pending["class"] = pending["id"] = ""
+        body.append(html)
 
     for raw in str(source).splitlines():
         line = raw.strip()
@@ -309,60 +335,108 @@ def compile(source):
         elif word == "darkmode":
             dark_toggle = text.lower() != "no"
 
+        elif word == "gap":
+            knob["gap"] = max(0, min(120, int(text) if text.isdigit() else 18))
+        elif word == "pad":
+            knob["pad"] = max(0, min(200, int(text) if text.isdigit() else 0))
+        elif word == "width":
+            knob["width"] = max(320, min(1800, int(text) if text.isdigit() else 0))
+        elif word == "radius":
+            knob["radius"] = (text if text.isdigit() else "0") + "px"
+        elif word in ("columns", "cols"):
+            knob["cols"] = max(1, min(6, int(text) if text.isdigit() else 0))
+        elif word in ("anim", "animation"):
+            knob["anim"] = text.lower()
+        elif word == "hover":
+            knob["hover"] = text.lower()
+        elif word == "align":
+            knob["align"] = text.lower() if text.lower() in ("left", "center", "right") else ""
+        elif word == "shadow":
+            knob["shadow"] = text.lower()
+        elif word == "sticky":
+            knob["sticky"] = text.lower() != "no"
+        elif word == "gradient":
+            knob["gradient"] = ",".join(c for c in (_color(x) for x in parts) if c)
+        elif word == "bgimage":
+            knob["bg_image"] = _url(text)
+        elif word == "class":
+            pending["class"] = re.sub(r"[^a-zA-Z0-9 _-]", "", text)
+        elif word == "id":
+            pending["id"] = re.sub(r"[^a-zA-Z0-9_-]", "", text)
+        elif word in ("css", "style"):
+            clean = re.sub(r"[<>]", "", text)
+            clean = re.sub(r"@import[^;]+;?", "", clean, flags=re.I)
+            clean = re.sub(r"expression\s*\([^)]*\)", "", clean, flags=re.I)
+            knob["custom_css"] += "\n" + re.sub(r"javascript:", "", clean, flags=re.I)
+        elif word == "row":
+            stack.append("row"); push('<div class="row-flex">')
+        elif word in ("col", "column"):
+            stack.append("col"); push('<div class="col-flex">')
+        elif word == "box":
+            stack.append("box"); push('<div class="box">')
+        elif word == "grid":
+            stack.append("grid")
+            n = max(1, min(6, int(text) if text.isdigit() else 3))
+            push(f'<div class="grid" style="grid-template-columns:repeat({n},1fr)">')
+        elif word == "end":
+            if stack:
+                stack.pop(); body.append("</div>")
+            else:
+                warnings.append("end** with nothing open")
         elif word == "nav":
             links = ""
             for item in parts[1:]:
                 name, url = _link_bits(item)
                 links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
-            body.append(f'<nav class="nav"><a class="logo" href="#">{_pretty(parts[0])}</a><button class="burger" aria-label="menu">☰</button><div class="nav-links">{links}</div></nav>')
+            push(f'<nav class="nav"><a class="logo" href="#">{_pretty(parts[0])}</a><button class="burger" aria-label="menu">☰</button><div class="nav-links">{links}</div></nav>')
         elif word == "banner":
             extra = f' <a href="{_url(p(2))}">{_pretty(p(1))} →</a>' if p(1) else ""
-            body.append(f'<div class="banner">{_pretty(parts[0])}{extra}</div>')
+            push(f'<div class="banner">{_pretty(parts[0])}{extra}</div>')
         elif word == "hero":
             sub = f'<p class="hero-sub">{_pretty(p(1))}</p>' if p(1) else ""
             b1 = f'<a class="btn" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
             b2 = f'<a class="btn ghost" href="{_url(p(5))}">{_pretty(p(4))}</a>' if p(4) else ""
-            body.append(f'<section class="hero reveal"><h1>{_pretty(parts[0])}</h1>{sub}<div class="hero-btns">{b1}{b2}</div></section>')
+            push(f'<section class="hero reveal"><h1>{_pretty(parts[0])}</h1>{sub}<div class="hero-btns">{b1}{b2}</div></section>')
         elif word == "badge":
-            body.append(f'<div class="badge reveal">✦ {_pretty(text)}</div>')
+            push(f'<div class="badge reveal">✦ {_pretty(text)}</div>')
         elif word == "section":
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
-            body.append(f'<div class="section-head reveal"><h2>{_pretty(parts[0])}</h2>{sub}</div>')
+            push(f'<div class="section-head reveal"><h2>{_pretty(parts[0])}</h2>{sub}</div>')
         elif word == "heading":
-            body.append(f'<h1 class="reveal">{_pretty(text)}</h1>')
+            push(f'<h1 class="reveal">{_pretty(text)}</h1>')
         elif word == "sub":
-            body.append(f'<h2 class="reveal">{_pretty(text)}</h2>')
+            push(f'<h2 class="reveal">{_pretty(text)}</h2>')
         elif word == "text":
-            body.append(f'<p class="reveal">{_pretty(text)}</p>')
+            push(f'<p class="reveal">{_pretty(text)}</p>')
         elif word == "bold":
-            body.append(f'<p class="reveal"><strong>{_pretty(text)}</strong></p>')
+            push(f'<p class="reveal"><strong>{_pretty(text)}</strong></p>')
         elif word == "small":
-            body.append(f'<p class="small">{_pretty(text)}</p>')
+            push(f'<p class="small">{_pretty(text)}</p>')
         elif word == "quote":
             cite = f"<cite>— {_pretty(p(1))}</cite>" if p(1) else ""
-            body.append(f'<blockquote class="reveal">{_pretty(parts[0])}{cite}</blockquote>')
+            push(f'<blockquote class="reveal">{_pretty(parts[0])}{cite}</blockquote>')
         elif word == "code":
-            body.append(f'<pre class="reveal">{_esc(text.replace(chr(92)+"n", chr(10)))}</pre>')
+            push(f'<pre class="reveal">{_esc(text.replace(chr(92)+"n", chr(10)))}</pre>')
         elif word == "emoji":
-            body.append(f'<div class="big">{_esc(text)}</div>')
+            push(f'<div class="big">{_esc(text)}</div>')
         elif word == "list":
             items = "".join(f"<li>{_pretty(i.strip())}</li>" for i in text.split(","))
-            body.append(f'<ul class="reveal">{items}</ul>')
+            push(f'<ul class="reveal">{items}</ul>')
         elif word == "numbered":
             items = "".join(f"<li>{_pretty(i.strip())}</li>" for i in text.split(","))
-            body.append(f'<ol class="reveal">{items}</ol>')
+            push(f'<ol class="reveal">{items}</ol>')
         elif word == "button":
-            body.append(f'<a class="btn reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
+            push(f'<a class="btn reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
         elif word == "ghost":
-            body.append(f'<a class="btn ghost reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
+            push(f'<a class="btn ghost reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
         elif word == "link":
-            body.append(f'<p><a href="{_url(p(1))}">{_pretty(parts[0])}</a></p>')
+            push(f'<p><a href="{_url(p(1))}">{_pretty(parts[0])}</a></p>')
         elif word == "image":
-            body.append(f'<img class="reveal" src="{_url(parts[0])}" alt="{_esc(p(1))}" loading="lazy">')
+            push(f'<img class="reveal" src="{_url(parts[0])}" alt="{_esc(p(1))}" loading="lazy">')
         elif word == "line":
-            body.append("<hr>")
+            push("<hr>")
         elif word == "space":
-            body.append(f'<div class="space {"big-space" if text == "big" else ""}"></div>')
+            push(f'<div class="space {"big-space" if text == "big" else ""}"></div>')
 
         elif word in ("card", "feature"):
             link = ""
@@ -405,7 +479,7 @@ def compile(source):
         elif word == "cta":
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
             btn = f'<a class="btn light" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
-            body.append(f'<section class="cta reveal"><h2>{_pretty(parts[0])}</h2>{sub}{btn}</section>')
+            push(f'<section class="cta reveal"><h2>{_pretty(parts[0])}</h2>{sub}{btn}</section>')
         elif word == "form":
             fields = [f.strip() for f in (p(1) or "Name, Email, Message").split(",") if f.strip()]
             inputs = ""
@@ -415,10 +489,10 @@ def compile(source):
                 else:
                     kind = "email" if "email" in f.lower() else "tel" if re.search(r"phone|tel", f, re.I) else "text"
                     inputs += f'<label>{_esc(f)}<input name="{_esc(f)}" type="{kind}" required></label>'
-            body.append(f'<form class="form reveal" data-meow-form><h3>{_pretty(parts[0] or "Contact us")}</h3>{inputs}<button class="btn" type="submit">{_pretty(p(2) or "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>')
+            push(f'<form class="form reveal" data-meow-form><h3>{_pretty(parts[0] or "Contact us")}</h3>{inputs}<button class="btn" type="submit">{_pretty(p(2) or "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>')
         elif word == "newsletter":
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
-            body.append(f'<form class="form newsletter reveal" data-meow-form><h3>{_pretty(parts[0] or "Join our newsletter")}</h3>{sub}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">{_pretty(p(2) or "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>')
+            push(f'<form class="form newsletter reveal" data-meow-form><h3>{_pretty(parts[0] or "Join our newsletter")}</h3>{sub}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">{_pretty(p(2) or "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>')
         elif word in ("modal", "popup"):
             h = 7
             for ch in text:
@@ -427,28 +501,28 @@ def compile(source):
                     h -= 0x100000000
             mid = "m" + str(abs(h))
             btn = f'<a class="btn" href="{_url(p(4))}">{_pretty(p(3))}</a>' if p(3) else ""
-            body.append(f'<button class="btn reveal" data-open="{mid}">{_pretty(parts[0])}</button><dialog id="{mid}" class="modal"><button class="modal-x" data-close aria-label="close">✕</button><h3>{_pretty(p(1))}</h3><p>{_pretty(p(2))}</p>{btn}</dialog>')
+            push(f'<button class="btn reveal" data-open="{mid}">{_pretty(parts[0])}</button><dialog id="{mid}" class="modal"><button class="modal-x" data-close aria-label="close">✕</button><h3>{_pretty(p(1))}</h3><p>{_pretty(p(2))}</p>{btn}</dialog>')
         elif word == "table":
             rows = [[c.strip() for c in r.split(",")] for r in text.split(";")]
             head = "".join(f"<th>{_pretty(c)}</th>" for c in rows[0])
             rest = "".join("<tr>" + "".join(f"<td>{_pretty(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
-            body.append(f'<div class="table-wrap reveal"><table><tr>{head}</tr>{rest}</table></div>')
+            push(f'<div class="table-wrap reveal"><table><tr>{head}</tr>{rest}</table></div>')
         elif word == "progress":
             try:
                 n = max(0, min(100, int(float(p(1) or 0))))
             except ValueError:
                 n = 0
-            body.append(f'<div class="progress reveal"><div class="progress-top"><span>{_pretty(parts[0])}</span><span>{n}%</span></div><div class="bar"><i style="width:{n}%"></i></div></div>')
+            push(f'<div class="progress reveal"><div class="progress-top"><span>{_pretty(parts[0])}</span><span>{n}%</span></div><div class="bar"><i style="width:{n}%"></i></div></div>')
         elif word == "countdown":
-            body.append(f'<div class="countdown reveal" data-countdown="{_esc(text)}"><div><strong data-d>0</strong><span>days</span></div><div><strong data-h>0</strong><span>hours</span></div><div><strong data-m>0</strong><span>mins</span></div><div><strong data-s>0</strong><span>secs</span></div></div>')
+            push(f'<div class="countdown reveal" data-countdown="{_esc(text)}"><div><strong data-d>0</strong><span>days</span></div><div><strong data-h>0</strong><span>hours</span></div><div><strong data-m>0</strong><span>mins</span></div><div><strong data-s>0</strong><span>secs</span></div></div>')
         elif word == "search":
-            body.append(f'<input class="search reveal" type="search" placeholder="{_esc(text or "Search...")}" data-search>')
+            push(f'<input class="search reveal" type="search" placeholder="{_esc(text or "Search...")}" data-search>')
         elif word == "socials":
             links = ""
             for item in text.split(","):
                 name, url = _link_bits(item.strip())
                 links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
-            body.append(f'<div class="socials reveal">{links}</div>')
+            push(f'<div class="socials reveal">{links}</div>')
         elif word == "footer":
             links = ""
             for item in parts[2:]:
@@ -456,23 +530,26 @@ def compile(source):
                 links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
             year = datetime.date.today().year
-            body.append(f'<footer class="footer"><strong>{_pretty(parts[0])}</strong>{sub}<div class="footer-links">{links}</div><small>© {year} {_pretty(parts[0])} · Made with MeowScript</small></footer>')
+            push(f'<footer class="footer"><strong>{_pretty(parts[0])}</strong>{sub}<div class="footer-links">{links}</div><small>© {year} {_pretty(parts[0])} · Made with MeowScript</small></footer>')
         elif word == "video":
             yt = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{6,})", text)
             if yt:
-                body.append(f'<div class="video reveal"><iframe src="https://www.youtube.com/embed/{yt.group(1)}" allowfullscreen loading="lazy"></iframe></div>')
+                push(f'<div class="video reveal"><iframe src="https://www.youtube.com/embed/{yt.group(1)}" allowfullscreen loading="lazy"></iframe></div>')
             else:
-                body.append(f'<video class="reveal" controls src="{_url(text)}"></video>')
+                push(f'<video class="reveal" controls src="{_url(text)}"></video>')
         else:
             warnings.append("unknown word: " + word)
     flush()
+    while stack:
+        stack.pop()
+        body.append("</div>")
 
     page_bg, page_fg = bg or theme["bg"], fg or theme["fg"]
     acc = accent or theme["accent"]
     acc2 = theme.get("accent2") or acc
-    radius = (tpl or {}).get("radius", "18px")
+    radius = knob["radius"] or (tpl or {}).get("radius", "18px")
     font = FONTS.get(font_name, ("system-ui", ""))
-    wide = "820px" if tpl and tpl.get("narrow") else "1120px"
+    wide = f"{knob['width']}px" if knob["width"] else "820px" if tpl and tpl.get("narrow") else "1120px"
     halign = "left" if tpl and tpl.get("hero") == "left" else "center"
 
     css = CSS
@@ -496,6 +573,30 @@ def compile(source):
         ("__MUTED__", theme["muted"]), ("__RADIUS__", radius),
         ("__ACC2__", acc2), ("__ACC__", acc),
     ]:
+        css = css.replace(token, value)
+
+    knob_css = {
+        "__KNOB_GRADIENT__": ("body{background:linear-gradient(135deg," + knob["gradient"] + ")}") if knob["gradient"] else "",
+        "__KNOB_BGIMAGE__": f"body{{background-image:url({knob['bg_image']});background-size:cover;background-attachment:fixed}}" if knob["bg_image"] and knob["bg_image"] != "#" else "",
+        "__KNOB_COLS__": (f".grid{{grid-template-columns:repeat({knob['cols']},1fr)}} "
+                          "@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}} "
+                          "@media(max-width:560px){.grid{grid-template-columns:1fr}}") if knob["cols"] else "",
+        "__KNOB_HOVER__": { "none": ".card:hover{transform:none}",
+                            "zoom": ".card:hover{transform:scale(1.04)}",
+                            "glow": f".card:hover{{transform:none;box-shadow:0 0 0 2px {acc},0 18px 44px {acc}55}}" }.get(knob["hover"], ""),
+        "__KNOB_SHADOW__": { "none": ".card,.form{box-shadow:none}",
+                             "big": ".card{box-shadow:0 28px 60px rgba(0,0,0,.22)}" }.get(knob["shadow"], ""),
+        "__KNOB_STICKY__": "" if knob["sticky"] else ".nav{position:static}",
+        "__KNOB_ANIM__": { "none": ".reveal{opacity:1;transform:none;transition:none}",
+                           "slide": ".reveal{transform:translateX(-34px)}",
+                           "zoom": ".reveal{transform:scale(.92)}",
+                           "bounce": ".reveal{transform:translateY(34px)} .reveal.in{transition:opacity .6s,transform .7s cubic-bezier(.2,1.6,.4,1)}" }.get(knob["anim"], ""),
+        "__CUSTOMCSS__": knob["custom_css"],
+        "__GAP__": str(knob["gap"]),
+        "__PAD__": f"padding-top:{knob['pad']}px;" if knob["pad"] else "",
+        "__ALIGN__": f"text-align:{knob['align']};" if knob["align"] else "",
+    }
+    for token, value in knob_css.items():
         css = css.replace(token, value)
 
     meta = ""
