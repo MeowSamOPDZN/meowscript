@@ -1,44 +1,271 @@
-"""MeowScript turns easy lines into a web page.
+"""MeowScript turns easy lines into a pro web page.
 
 One line looks like this: heading**Hello World!**
+Pick a look first: template**saas**
 """
 
+import datetime
 import html as _html
 import re
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 THEMES = {
-    "light": ("#fff8f0", "#23202b", "#7c4dff", "#ffffff"),
-    "dark": ("#17141f", "#f5f1ff", "#b388ff", "#241f33"),
-    "pink": ("#fff0f6", "#3d1230", "#e64980", "#ffffff"),
-    "blue": ("#eef6ff", "#102a43", "#1971c2", "#ffffff"),
-    "green": ("#eefbf3", "#123524", "#2b8a3e", "#ffffff"),
-    "sunset": ("#fff4e6", "#3d2200", "#e8590c", "#fffaf2"),
+    "light": dict(bg="#fff8f0", fg="#23202b", accent="#7c4dff", accent2="#ff8fab", card="#ffffff", muted="#6b6478", line="#eadff2"),
+    "dark": dict(bg="#12101a", fg="#f5f1ff", accent="#a78bfa", accent2="#f472b6", card="#1e1a2e", muted="#a79fc0", line="#2e2847"),
+    "pink": dict(bg="#fff0f6", fg="#3d1230", accent="#e64980", accent2="#9775fa", card="#ffffff", muted="#8a5a74", line="#f6d3e3"),
+    "blue": dict(bg="#eef6ff", fg="#102a43", accent="#1971c2", accent2="#22b8cf", card="#ffffff", muted="#5a728c", line="#d3e6f7"),
+    "green": dict(bg="#eefbf3", fg="#123524", accent="#2b8a3e", accent2="#94d82d", card="#ffffff", muted="#5c7a68", line="#d2efdc"),
+    "sunset": dict(bg="#fff4e6", fg="#3d2200", accent="#e8590c", accent2="#f08c00", card="#fffaf2", muted="#8c6a4a", line="#f3ddc2"),
 }
+
+# a template is a full pro look in one word
+TEMPLATES = {
+    "modal": dict(theme="dark", bg="#0b0f0c", fg="#e8f5e9", accent="#7ee787", accent2="#3fb950", card="#121a13", muted="#9db8a4", line="#223526", font="space", radius="10px", hero="left", grid=True),
+    "saas": dict(theme="light", bg="#f7f8ff", fg="#14142b", accent="#5b5bd6", accent2="#00b8d9", card="#ffffff", muted="#5d5d7a", line="#e3e4f5", font="inter", radius="18px", hero="center"),
+    "landing": dict(theme="dark", bg="#0d0b1e", fg="#f4f2ff", accent="#8b5cf6", accent2="#ec4899", card="#1b1736", muted="#b3abd6", line="#2d2760", font="poppins", radius="22px", hero="center", glow=True),
+    "portfolio": dict(theme="dark", bg="#0e0e10", fg="#f2f2f0", accent="#f5c518", accent2="#ff6b35", card="#17171a", muted="#a3a3a0", line="#26262a", font="space", radius="14px", hero="left"),
+    "shop": dict(theme="sunset", bg="#fffaf4", fg="#2b1a12", accent="#e8590c", accent2="#f59f00", card="#ffffff", muted="#8a6f5c", line="#f1e0cf", font="poppins", radius="20px", hero="center"),
+    "blog": dict(theme="light", bg="#fdfbf7", fg="#26221c", accent="#b3541e", accent2="#e0a458", card="#ffffff", muted="#7a7264", line="#ece4d4", font="serif", radius="12px", hero="left", narrow=True),
+    "restaurant": dict(theme="dark", bg="#160f0a", fg="#f7ead9", accent="#d4a24e", accent2="#b3541e", card="#221610", muted="#c2a98c", line="#3a2718", font="serif", radius="16px", hero="center"),
+    "app": dict(theme="blue", bg="#f2f7ff", fg="#0b1f3a", accent="#2563eb", accent2="#06b6d4", card="#ffffff", muted="#5b7290", line="#dbeafe", font="inter", radius="26px", hero="center"),
+}
+
+FONTS = {
+    "inter": ("Inter", "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"),
+    "poppins": ("Poppins", "https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"),
+    "space": ("'Space Grotesk'", "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap"),
+    "serif": ("Georgia", ""),
+    "round": ("'Nunito'", "https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"),
+}
+
+CSS = r'''
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:__FONT__,system-ui,sans-serif;background:__BG__;color:__FG__;line-height:1.6}
+  __GRID__
+  __GLOW__
+  main{max-width:__WIDE__;margin:0 auto;padding:0 22px 80px;__CENTER__}
+  h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.02em;margin:.35em 0}
+  h2{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:1.4em 0 .4em}
+  h3{font-size:21px;margin:0 0 8px}
+  p{font-size:18px} .small{font-size:14px;color:__MUTED__} .muted{color:__MUTED__}
+  a{color:__ACC__} img,video{max-width:100%;border-radius:__RADIUS__;margin:16px 0}
+  .nav{position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:18px;margin:14px 0 30px;
+    padding:12px 18px;border:1px solid __LINE__;border-radius:999px;background:__CARD__dd;backdrop-filter:blur(12px);text-align:left}
+  .logo{font-weight:800;font-size:20px;color:__FG__;text-decoration:none;margin-right:auto}
+  .nav-links{display:flex;gap:20px;align-items:center}
+  .nav-links a{color:__FG__;text-decoration:none;font-weight:600;font-size:15px}
+  .nav-links a:last-child{background:__ACC__;color:#fff;padding:8px 18px;border-radius:999px}
+  .burger{display:none;background:none;border:0;font-size:22px;color:__FG__;cursor:pointer}
+  .banner{text-align:center;background:linear-gradient(90deg,__ACC__,__ACC2__);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;margin-top:14px}
+  .banner a{color:#fff}
+  .hero{padding:64px 10px 44px;text-align:__HALIGN__}
+  .hero h1{background:linear-gradient(92deg,__FG__ 30%,__ACC__ 75%,__ACC2__);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{font-size:clamp(18px,2.6vw,22px);color:__MUTED__;max-width:680px;__HMARGIN__}
+  .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;__HJUST__}
+  .badge{display:inline-block;padding:6px 16px;border:1px solid __LINE__;border-radius:999px;background:__CARD__;font-weight:600;font-size:14px;margin-top:20px}
+  .section-head{text-align:center;max-width:680px;margin:64px auto 8px}
+  .section-head p{color:__MUTED__;margin:0}
+  .btn{display:inline-block;background:linear-gradient(92deg,__ACC__,__ACC2__);color:#fff;text-decoration:none;border:0;cursor:pointer;
+    font:700 17px inherit;padding:14px 30px;border-radius:999px;margin:10px 4px;box-shadow:0 10px 26px __ACC__44;transition:transform .18s,box-shadow .18s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px __ACC__55}
+  .btn.ghost{background:transparent;color:__FG__;border:1.5px solid __LINE__;box-shadow:none}
+  .btn.light{background:#fff;color:__ACC__}
+  .small-btn{padding:10px 22px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:26px 0;text-align:left}
+  .card{background:__CARD__;border:1px solid __LINE__;border-radius:__RADIUS__;padding:26px;
+    box-shadow:0 6px 24px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.12)}
+  .card p{color:__MUTED__;margin:0 0 10px}
+  .price-card{text-align:center;position:relative}
+  .price-card.hot{border:2px solid __ACC__;transform:scale(1.03)}
+  .pop{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:__ACC__;color:#fff;
+    font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px;white-space:nowrap}
+  .price{font-size:36px;font-weight:800;margin:8px 0}
+  .ticks{list-style:none;padding:0;text-align:left;line-height:2}
+  .ticks li::before{content:"✓ ";color:__ACC__;font-weight:800}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:34px 0;text-align:center}
+  .stat strong{display:block;font-size:44px;background:linear-gradient(92deg,__ACC__,__ACC2__);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{color:__MUTED__;font-weight:600}
+  .stars{color:#f59f00;letter-spacing:3px;margin-bottom:10px}
+  .product{text-align:center} .product img{height:190px;width:100%;object-fit:cover;margin:0 0 14px}
+  .product-emoji{font-size:64px;padding:26px 0}
+  .person{text-align:center}
+  .avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;margin:0 auto 12px}
+  .emoji-avatar{display:flex;align-items:center;justify-content:center;font-size:44px;background:__LINE__}
+  .steps{counter-reset:step} .step{position:relative;padding-top:56px}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;top:20px;left:26px;width:32px;height:32px;
+    border-radius:50%;background:__ACC__;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .faq{max-width:780px;margin:26px auto;text-align:left}
+  .faq details{background:__CARD__;border:1px solid __LINE__;border-radius:14px;padding:16px 20px;margin:10px 0}
+  .faq summary{font-weight:700;cursor:pointer;font-size:17px}
+  .faq p{color:__MUTED__}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:26px 0}
+  .gallery figure{margin:0} .gallery img{height:220px;width:100%;object-fit:cover;margin:0}
+  .gallery figcaption{color:__MUTED__;font-size:14px;margin-top:6px}
+  .logos{display:flex;gap:38px;flex-wrap:wrap;justify-content:center;margin:30px 0;color:__MUTED__;
+    font-weight:800;font-size:21px;opacity:.75}
+  .tabs{max-width:820px;margin:30px auto;text-align:left}
+  .tab-head{display:flex;gap:8px;flex-wrap:wrap}
+  .tab-btn{font:700 15px inherit;padding:10px 20px;border-radius:999px;border:1.5px solid __LINE__;
+    background:__CARD__;color:__FG__;cursor:pointer}
+  .tab-btn.on{background:__ACC__;color:#fff;border-color:__ACC__}
+  .tab-pane{display:none;background:__CARD__;border:1px solid __LINE__;border-radius:__RADIUS__;padding:24px;margin-top:14px}
+  .tab-pane.on{display:block}
+  .cta{text-align:center;color:#fff;border-radius:28px;padding:58px 26px;margin:64px 0;
+    background:linear-gradient(120deg,__ACC__,__ACC2__)}
+  .cta p{opacity:.92}
+  .form{max-width:560px;margin:34px auto;background:__CARD__;border:1px solid __LINE__;
+    border-radius:__RADIUS__;padding:30px;text-align:left;box-shadow:0 10px 34px rgba(0,0,0,.08)}
+  .form label{display:block;font-weight:600;margin:14px 0 6px}
+  .form input,.form textarea,.search{width:100%;font:16px inherit;padding:13px 15px;border:1.5px solid __LINE__;
+    border-radius:12px;background:__BG__;color:__FG__}
+  .form input:focus,.form textarea:focus,.search:focus{outline:2px solid __ACC__;border-color:transparent}
+  .form .row{display:flex;gap:10px} .form .row .btn{margin:0;white-space:nowrap}
+  .form-ok{color:__ACC__;font-weight:700}
+  .search{max-width:520px;margin:22px auto;display:block;border-radius:999px;padding:14px 22px}
+  .modal{border:0;border-radius:24px;padding:36px;max-width:min(480px,92vw);background:__CARD__;color:__FG__;
+    box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:left}
+  .modal::backdrop{background:rgba(10,8,20,.55);backdrop-filter:blur(4px)}
+  .modal-x{position:absolute;top:14px;right:16px;background:none;border:0;font-size:19px;cursor:pointer;color:__MUTED__}
+  .table-wrap{overflow:auto;margin:26px 0;border:1px solid __LINE__;border-radius:__RADIUS__}
+  table{width:100%;border-collapse:collapse;background:__CARD__;text-align:left}
+  th,td{padding:14px 18px;border-bottom:1px solid __LINE__}
+  th{background:__ACC__18}
+  .progress{max-width:640px;margin:18px auto;text-align:left}
+  .progress-top{display:flex;justify-content:space-between;font-weight:600}
+  .progress .bar{height:12px;background:__LINE__;border-radius:99px;overflow:hidden}
+  .progress .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,__ACC__,__ACC2__)}
+  .countdown{display:flex;gap:14px;justify-content:center;margin:30px 0;flex-wrap:wrap}
+  .countdown div{background:__CARD__;border:1px solid __LINE__;border-radius:16px;padding:16px 20px;min-width:92px;text-align:center}
+  .countdown strong{display:block;font-size:36px} .countdown span{color:__MUTED__;font-size:13px}
+  .socials{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+  .socials a{border:1.5px solid __LINE__;padding:9px 20px;border-radius:999px;text-decoration:none;font-weight:700;color:__FG__}
+  .footer{margin-top:80px;padding:44px 10px 10px;border-top:1px solid __LINE__;text-align:center;color:__MUTED__}
+  .footer strong{color:__FG__;font-size:21px}
+  .footer-links{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+  .footer-links a{color:__MUTED__;text-decoration:none;font-weight:600}
+  blockquote{border-left:5px solid __ACC__;margin:28px auto;padding:6px 22px;font-size:23px;max-width:760px;text-align:left}
+  blockquote cite{display:block;font-size:16px;color:__MUTED__;margin-top:8px}
+  pre{background:__CARD__;border:1px solid __LINE__;border-radius:14px;padding:18px;overflow:auto;text-align:left}
+  code{background:__LINE__;border-radius:7px;padding:2px 8px;font-size:.92em}
+  pre code{background:none;padding:0}
+  ul,ol{font-size:18px;line-height:1.9;text-align:left;max-width:720px;margin:16px auto}
+  .big{font-size:76px;line-height:1.2}
+  .video{position:relative;padding-top:56.25%;margin:20px 0}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:__RADIUS__}
+  hr{border:0;border-top:2px solid __LINE__;margin:40px 0}
+  .space{height:26px}.big-space{height:72px}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  @media (max-width:720px){
+    .burger{display:block;margin-left:auto}
+    .nav-links{display:none;position:absolute;top:64px;right:0;flex-direction:column;align-items:stretch;
+      background:__CARD__;border:1px solid __LINE__;border-radius:18px;padding:16px;min-width:200px}
+    .nav-links.open{display:flex}
+    .hero{padding:38px 4px 28px}
+  }'''
+PAGE_JS = r'''
+  document.querySelectorAll(".burger").forEach(b=>b.onclick=()=>b.nextElementSibling.classList.toggle("open"));
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.open).showModal());
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+  document.querySelectorAll(".tabs").forEach(t=>{
+    t.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{
+      t.querySelectorAll(".tab-btn,.tab-pane").forEach(e=>e.classList.remove("on"));
+      btn.classList.add("on"); t.querySelectorAll(".tab-pane")[+btn.dataset.tab].classList.add("on");
+    });
+  });
+  document.querySelectorAll("[data-meow-form]").forEach(f=>f.onsubmit=e=>{
+    e.preventDefault(); f.querySelector(".form-ok").hidden=false; f.reset();
+  });
+  document.querySelectorAll("[data-search]").forEach(inp=>inp.oninput=()=>{
+    const q=inp.value.toLowerCase();
+    document.querySelectorAll(".card").forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?"":"none");
+  });
+  document.querySelectorAll("[data-countdown]").forEach(el=>{
+    const end=new Date(el.dataset.countdown).getTime();
+    const tick=()=>{let s=Math.max(0,(end-Date.now())/1000|0);
+      el.querySelector("[data-d]").textContent=s/86400|0;
+      el.querySelector("[data-h]").textContent=s/3600%24|0;
+      el.querySelector("[data-m]").textContent=s/60%60|0;
+      el.querySelector("[data-s]").textContent=s%60;};
+    tick(); setInterval(tick,1000);
+  });
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.08});
+    document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
+  } else document.querySelectorAll(".reveal").forEach(e=>e.classList.add("in"))'''
+
+
+def _esc(s):
+    return _html.escape(str(s), quote=True)
 
 
 def _pretty(text):
-    out = _html.escape(text)
+    out = _esc(text)
     out = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
 
 
 def _url(u):
     u = (u or "").strip()
-    if re.match(r"(https?://|mailto:|#|/)", u, re.I):
-        return _html.escape(u, quote=True)
+    if re.match(r"(https?://|mailto:|tel:|#|/|\.)", u, re.I):
+        return _esc(u)
     return "#"
+
+
+def _color(c):
+    return c if re.match(r"^[#a-zA-Z0-9(),.%\s-]+$", c or "") else ""
+
+
+def _link_bits(p):
+    bits = p.split()
+    url = bits.pop() if len(bits) > 1 else "#"
+    return " ".join(bits) or url, url
 
 
 def compile(source):
     """MeowScript code in, full HTML page out. Returns (html, warnings)."""
     warnings = []
     title = "My MeowScript Page"
-    theme = THEMES["light"]
-    bg = fg = ""
+    desc = ""
+    theme = dict(THEMES["light"])
+    tpl = None
+    bg = fg = accent = ""
     center = False
+    font_name = ""
+    dark_toggle = False
     body = []
+    group = None
+
+    grouped = ["card", "feature", "price", "stat", "review", "testimonial", "product", "team", "step", "tab", "faq", "gallery", "logos"]
+    classes = dict(card="grid", feature="grid", price="grid pricing", stat="stats", review="grid",
+                   product="grid shop-grid", team="grid", step="grid steps", tab="tabs", faq="faq",
+                   gallery="gallery", logos="logos")
+
+    def flush():
+        nonlocal group
+        if not group:
+            return
+        kind, items = group
+        if kind == "tab":
+            heads = "".join(f'<button class="tab-btn{" on" if i == 0 else ""}" data-tab="{i}">{_pretty(it[0])}</button>' for i, it in enumerate(items))
+            panes = "".join(f'<div class="tab-pane{" on" if i == 0 else ""}"><p>{_pretty(it[1] if len(it) > 1 else "")}</p></div>' for i, it in enumerate(items))
+            body.append(f'<div class="tabs reveal"><div class="tab-head">{heads}</div>{panes}</div>')
+        else:
+            body.append(f'<div class="{classes[kind]} reveal">{"".join(items)}</div>')
+        group = None
+
+    def add_group(kind, html):
+        nonlocal group
+        if kind == "testimonial":
+            kind = "review"
+        if not group or group[0] != kind:
+            flush()
+            group = (kind, [])
+        group[1].append(html)
 
     for raw in str(source).splitlines():
         line = raw.strip()
@@ -50,101 +277,255 @@ def compile(source):
             continue
         word, text = m.group(1).lower(), m.group(2).strip()
         parts = [p.strip() for p in text.split("|")]
+        if word not in grouped:
+            flush()
+        p = lambda i: parts[i] if i < len(parts) else ""
 
         if word == "title":
             title = text
+        elif word in ("desc", "description"):
+            desc = text
+        elif word == "template":
+            tpl = TEMPLATES.get(text.lower())
+            if tpl:
+                theme = dict(THEMES[tpl["theme"]], **tpl)
+                font_name = tpl["font"]
+                if tpl.get("hero") == "center":
+                    center = True
+            else:
+                warnings.append("unknown template: " + text + " (try modal, saas, landing, portfolio, shop, blog, restaurant, app)")
         elif word == "theme":
-            theme = THEMES.get(text.lower(), theme)
+            theme.update(THEMES.get(text.lower(), {}))
         elif word == "bg":
-            bg = text
+            bg = _color(text)
         elif word == "color":
-            fg = text
+            fg = _color(text)
+        elif word == "accent":
+            accent = _color(text)
+        elif word == "font":
+            font_name = text.lower()
         elif word == "center":
             center = text.lower() != "no"
+        elif word == "darkmode":
+            dark_toggle = text.lower() != "no"
+
+        elif word == "nav":
+            links = ""
+            for item in parts[1:]:
+                name, url = _link_bits(item)
+                links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
+            body.append(f'<nav class="nav"><a class="logo" href="#">{_pretty(parts[0])}</a><button class="burger" aria-label="menu">☰</button><div class="nav-links">{links}</div></nav>')
+        elif word == "banner":
+            extra = f' <a href="{_url(p(2))}">{_pretty(p(1))} →</a>' if p(1) else ""
+            body.append(f'<div class="banner">{_pretty(parts[0])}{extra}</div>')
+        elif word == "hero":
+            sub = f'<p class="hero-sub">{_pretty(p(1))}</p>' if p(1) else ""
+            b1 = f'<a class="btn" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
+            b2 = f'<a class="btn ghost" href="{_url(p(5))}">{_pretty(p(4))}</a>' if p(4) else ""
+            body.append(f'<section class="hero reveal"><h1>{_pretty(parts[0])}</h1>{sub}<div class="hero-btns">{b1}{b2}</div></section>')
+        elif word == "badge":
+            body.append(f'<div class="badge reveal">✦ {_pretty(text)}</div>')
+        elif word == "section":
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            body.append(f'<div class="section-head reveal"><h2>{_pretty(parts[0])}</h2>{sub}</div>')
         elif word == "heading":
-            body.append(f"<h1>{_pretty(text)}</h1>")
+            body.append(f'<h1 class="reveal">{_pretty(text)}</h1>')
         elif word == "sub":
-            body.append(f"<h2>{_pretty(text)}</h2>")
+            body.append(f'<h2 class="reveal">{_pretty(text)}</h2>')
         elif word == "text":
-            body.append(f"<p>{_pretty(text)}</p>")
+            body.append(f'<p class="reveal">{_pretty(text)}</p>')
         elif word == "bold":
-            body.append(f"<p><strong>{_pretty(text)}</strong></p>")
+            body.append(f'<p class="reveal"><strong>{_pretty(text)}</strong></p>')
         elif word == "small":
             body.append(f'<p class="small">{_pretty(text)}</p>')
         elif word == "quote":
-            body.append(f"<blockquote>{_pretty(text)}</blockquote>")
+            cite = f"<cite>— {_pretty(p(1))}</cite>" if p(1) else ""
+            body.append(f'<blockquote class="reveal">{_pretty(parts[0])}{cite}</blockquote>')
         elif word == "code":
-            body.append(f"<pre>{_html.escape(text)}</pre>")
+            body.append(f'<pre class="reveal">{_esc(text)}</pre>')
         elif word == "emoji":
-            body.append(f'<div class="big">{_html.escape(text)}</div>')
+            body.append(f'<div class="big">{_esc(text)}</div>')
         elif word == "list":
             items = "".join(f"<li>{_pretty(i.strip())}</li>" for i in text.split(","))
-            body.append(f"<ul>{items}</ul>")
+            body.append(f'<ul class="reveal">{items}</ul>')
         elif word == "numbered":
             items = "".join(f"<li>{_pretty(i.strip())}</li>" for i in text.split(","))
-            body.append(f"<ol>{items}</ol>")
+            body.append(f'<ol class="reveal">{items}</ol>')
         elif word == "button":
-            body.append(f'<a class="btn" href="{_url(parts[1] if len(parts) > 1 else "")}">{_pretty(parts[0])}</a>')
+            body.append(f'<a class="btn reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
+        elif word == "ghost":
+            body.append(f'<a class="btn ghost reveal" href="{_url(p(1))}">{_pretty(parts[0])}</a>')
         elif word == "link":
-            body.append(f'<p><a href="{_url(parts[1] if len(parts) > 1 else "")}">{_pretty(parts[0])}</a></p>')
+            body.append(f'<p><a href="{_url(p(1))}">{_pretty(parts[0])}</a></p>')
         elif word == "image":
-            alt = _html.escape(parts[1] if len(parts) > 1 else "", quote=True)
-            body.append(f'<img src="{_url(parts[0])}" alt="{alt}">')
-        elif word == "card":
-            body.append(f'<div class="card"><h3>{_pretty(parts[0])}</h3><p>{_pretty(parts[1] if len(parts) > 1 else "")}</p></div>')
+            body.append(f'<img class="reveal" src="{_url(parts[0])}" alt="{_esc(p(1))}" loading="lazy">')
         elif word == "line":
             body.append("<hr>")
         elif word == "space":
             body.append(f'<div class="space {"big-space" if text == "big" else ""}"></div>')
+
+        elif word in ("card", "feature"):
+            link = ""
+            if p(2):
+                link = f'<a href="{_url(p(3) or p(2))}">{_pretty(p(2) if p(3) else "Learn more")} →</a>'
+            add_group(word, f'<div class="card"><h3>{_pretty(parts[0])}</h3><p>{_pretty(p(1))}</p>{link}</div>')
+        elif word == "price":
+            hot = bool(re.search(r"⭐|popular", parts[0], re.I))
+            feats = "".join(f"<li>{_pretty(f.strip())}</li>" for f in p(2).split(",") if f.strip())
+            btn = f'<a class="btn" href="{_url(p(4))}">{_pretty(p(3))}</a>' if p(3) else ""
+            pop = '<div class="pop">Most popular</div>' if hot else ""
+            add_group("price", f'<div class="card price-card{" hot" if hot else ""}">{pop}<h3>{_pretty(parts[0].replace("⭐", "").strip())}</h3><div class="price">{_pretty(p(1))}</div><ul class="ticks">{feats}</ul>{btn}</div>')
+        elif word == "stat":
+            add_group("stat", f'<div class="stat"><strong>{_pretty(parts[0])}</strong><span>{_pretty(p(1))}</span></div>')
+        elif word in ("review", "testimonial"):
+            role = f'<span class="muted"> · {_pretty(p(2))}</span>' if p(2) else ""
+            add_group("review", f'<div class="card review"><div class="stars">★★★★★</div><p>“{_pretty(parts[0])}”</p><strong>{_pretty(p(1))}</strong>{role}</div>')
+        elif word == "product":
+            pic = f'<img src="{_url(p(2))}" alt="{_esc(parts[0])}" loading="lazy">' if p(2) else '<div class="product-emoji">🛍️</div>'
+            btn = f'<a class="btn small-btn" href="{_url(p(3))}">Buy now</a>' if p(3) else ""
+            add_group("product", f'<div class="card product">{pic}<h3>{_pretty(parts[0])}</h3><div class="price">{_pretty(p(1))}</div>{btn}</div>')
+        elif word == "team":
+            if re.match(r"https?:", p(2)):
+                pic = f'<img class="avatar" src="{_url(p(2))}" alt="">'
+            else:
+                pic = f'<div class="avatar emoji-avatar">{_esc(p(2) or "😊")}</div>'
+            add_group("team", f'<div class="card person">{pic}<h3>{_pretty(parts[0])}</h3><p class="muted">{_pretty(p(1))}</p></div>')
+        elif word == "step":
+            add_group("step", f'<div class="card step"><h3>{_pretty(parts[0])}</h3><p>{_pretty(p(1))}</p></div>')
+        elif word == "tab":
+            add_group("tab", parts)
+        elif word == "faq":
+            add_group("faq", f"<details><summary>{_pretty(parts[0])}</summary><p>{_pretty(p(1))}</p></details>")
+        elif word == "gallery":
+            cap = f"<figcaption>{_pretty(p(1))}</figcaption>" if p(1) else ""
+            add_group("gallery", f'<figure><img src="{_url(parts[0])}" alt="{_esc(p(1))}" loading="lazy">{cap}</figure>')
+        elif word == "logos":
+            add_group("logos", "".join(f"<span>{_pretty(n.strip())}</span>" for n in text.split(",")))
+
+        elif word == "cta":
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            btn = f'<a class="btn light" href="{_url(p(3))}">{_pretty(p(2))}</a>' if p(2) else ""
+            body.append(f'<section class="cta reveal"><h2>{_pretty(parts[0])}</h2>{sub}{btn}</section>')
+        elif word == "form":
+            fields = [f.strip() for f in (p(1) or "Name, Email, Message").split(",") if f.strip()]
+            inputs = ""
+            for f in fields:
+                if re.search(r"message|msg", f, re.I):
+                    inputs += f'<label>{_esc(f)}<textarea name="{_esc(f)}" rows="4" required></textarea></label>'
+                else:
+                    kind = "email" if "email" in f.lower() else "tel" if re.search(r"phone|tel", f, re.I) else "text"
+                    inputs += f'<label>{_esc(f)}<input name="{_esc(f)}" type="{kind}" required></label>'
+            body.append(f'<form class="form reveal" data-meow-form><h3>{_pretty(parts[0] or "Contact us")}</h3>{inputs}<button class="btn" type="submit">{_pretty(p(2) or "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>')
+        elif word == "newsletter":
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            body.append(f'<form class="form newsletter reveal" data-meow-form><h3>{_pretty(parts[0] or "Join our newsletter")}</h3>{sub}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">{_pretty(p(2) or "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>')
+        elif word in ("modal", "popup"):
+            h = 7
+            for ch in text:
+                h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+                if h >= 0x80000000:
+                    h -= 0x100000000
+            mid = "m" + str(abs(h))
+            btn = f'<a class="btn" href="{_url(p(4))}">{_pretty(p(3))}</a>' if p(3) else ""
+            body.append(f'<button class="btn reveal" data-open="{mid}">{_pretty(parts[0])}</button><dialog id="{mid}" class="modal"><button class="modal-x" data-close aria-label="close">✕</button><h3>{_pretty(p(1))}</h3><p>{_pretty(p(2))}</p>{btn}</dialog>')
+        elif word == "table":
+            rows = [[c.strip() for c in r.split(",")] for r in text.split(";")]
+            head = "".join(f"<th>{_pretty(c)}</th>" for c in rows[0])
+            rest = "".join("<tr>" + "".join(f"<td>{_pretty(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
+            body.append(f'<div class="table-wrap reveal"><table><tr>{head}</tr>{rest}</table></div>')
+        elif word == "progress":
+            try:
+                n = max(0, min(100, int(float(p(1) or 0))))
+            except ValueError:
+                n = 0
+            body.append(f'<div class="progress reveal"><div class="progress-top"><span>{_pretty(parts[0])}</span><span>{n}%</span></div><div class="bar"><i style="width:{n}%"></i></div></div>')
+        elif word == "countdown":
+            body.append(f'<div class="countdown reveal" data-countdown="{_esc(text)}"><div><strong data-d>0</strong><span>days</span></div><div><strong data-h>0</strong><span>hours</span></div><div><strong data-m>0</strong><span>mins</span></div><div><strong data-s>0</strong><span>secs</span></div></div>')
+        elif word == "search":
+            body.append(f'<input class="search reveal" type="search" placeholder="{_esc(text or "Search...")}" data-search>')
+        elif word == "socials":
+            links = ""
+            for item in text.split(","):
+                name, url = _link_bits(item.strip())
+                links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
+            body.append(f'<div class="socials reveal">{links}</div>')
+        elif word == "footer":
+            links = ""
+            for item in parts[2:]:
+                name, url = _link_bits(item)
+                links += f'<a href="{_url(url)}">{_pretty(name)}</a>'
+            sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
+            year = datetime.date.today().year
+            body.append(f'<footer class="footer"><strong>{_pretty(parts[0])}</strong>{sub}<div class="footer-links">{links}</div><small>© {year} {_pretty(parts[0])} · Made with MeowScript</small></footer>')
         elif word == "video":
             yt = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{6,})", text)
             if yt:
-                body.append(f'<div class="video"><iframe src="https://www.youtube.com/embed/{yt.group(1)}" allowfullscreen></iframe></div>')
+                body.append(f'<div class="video reveal"><iframe src="https://www.youtube.com/embed/{yt.group(1)}" allowfullscreen loading="lazy"></iframe></div>')
             else:
-                body.append(f'<video controls src="{_url(text)}"></video>')
+                body.append(f'<video class="reveal" controls src="{_url(text)}"></video>')
         else:
             warnings.append("unknown word: " + word)
+    flush()
 
-    page_bg, page_fg, accent, card = bg or theme[0], fg or theme[1], theme[2], theme[3]
-    align = "text-align:center;" if center else ""
-    list_align = "display:inline-block; text-align:left;" if center else ""
+    page_bg, page_fg = bg or theme["bg"], fg or theme["fg"]
+    acc = accent or theme["accent"]
+    acc2 = theme.get("accent2") or acc
+    radius = (tpl or {}).get("radius", "18px")
+    font = FONTS.get(font_name, ("system-ui", ""))
+    wide = "820px" if tpl and tpl.get("narrow") else "1120px"
+    halign = "left" if tpl and tpl.get("hero") == "left" else "center"
+
+    css = CSS
+    grid = ""
+    if tpl and tpl.get("grid"):
+        grid = ("body{background-image:linear-gradient(%s 1px,transparent 1px),"
+                "linear-gradient(90deg,%s 1px,transparent 1px);background-size:44px 44px}"
+                % (theme["line"], theme["line"]))
+    glow = ""
+    if tpl and tpl.get("glow"):
+        glow = "body{background:radial-gradient(900px 500px at 50%% -10%%,%s55,transparent),%s}" % (acc, _esc(page_bg))
+    for token, value in [
+        ("__GRID__", grid), ("__GLOW__", glow),
+        ("__BG__", _esc(page_bg)), ("__FG__", _esc(page_fg)),
+        ("__FONT__", font[0]), ("__WIDE__", wide),
+        ("__CENTER__", "text-align:center;" if center else ""),
+        ("__HALIGN__", halign),
+        ("__HMARGIN__", "margin:0 auto;" if halign == "center" else ""),
+        ("__HJUST__", "justify-content:center;" if halign == "center" else ""),
+        ("__CARD__", theme["card"]), ("__LINE__", theme["line"]),
+        ("__MUTED__", theme["muted"]), ("__RADIUS__", radius),
+        ("__ACC2__", acc2), ("__ACC__", acc),
+    ]:
+        css = css.replace(token, value)
+
+    meta = ""
+    if desc:
+        meta = (f'<meta name="description" content="{_esc(desc)}">\n'
+                f'<meta property="og:title" content="{_esc(title)}">\n'
+                f'<meta property="og:description" content="{_esc(desc)}">')
+    font_link = ""
+    if font[1]:
+        font_link = f'<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="{font[1]}" rel="stylesheet">'
+    toggle = ""
+    if dark_toggle:
+        toggle = """<button class="btn ghost" onclick="document.body.style.filter=document.body.style.filter?'':'invert(1) hue-rotate(180deg)'">🌙 Dark / Light</button>"""
+
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_html.escape(title)}</title>
-<style>
-  body {{ margin:0; font-family: system-ui, sans-serif; background:{_html.escape(page_bg)}; color:{_html.escape(page_fg)}; }}
-  main {{ max-width:760px; margin:0 auto; padding:48px 22px 70px; {align} }}
-  h1 {{ font-size:clamp(34px,7vw,58px); line-height:1.05; margin:.2em 0; }}
-  h2 {{ font-size:28px; margin:1.2em 0 .4em; }}
-  p {{ font-size:19px; line-height:1.6; }}
-  .small {{ font-size:14px; opacity:.75; }}
-  .big {{ font-size:72px; line-height:1.2; }}
-  blockquote {{ border-left:5px solid {accent}; margin:24px 0; padding:4px 18px; font-size:22px; }}
-  pre, code {{ background:{card}; border-radius:8px; }}
-  pre {{ padding:16px; overflow:auto; }}
-  code {{ padding:2px 7px; }}
-  ul, ol {{ font-size:19px; line-height:1.9; {list_align} }}
-  .btn {{ display:inline-block; background:{accent}; color:#fff; text-decoration:none;
-         font-weight:700; font-size:18px; padding:14px 28px; border-radius:999px; margin:12px 6px; }}
-  a {{ color:{accent}; }}
-  img, video {{ max-width:100%; border-radius:18px; margin:16px 0; }}
-  .video {{ position:relative; padding-top:56.25%; margin:16px 0; }}
-  .video iframe {{ position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:18px; }}
-  .card {{ background:{card}; border-radius:20px; padding:22px 26px; margin:16px 0;
-          box-shadow:0 8px 30px rgba(0,0,0,.08); text-align:left; }}
-  .card h3 {{ margin:0 0 6px; font-size:24px; }}
-  .card p {{ margin:0; }}
-  hr {{ border:0; border-top:2px solid {accent}; opacity:.35; margin:34px 0; }}
-  .space {{ height:26px; }} .big-space {{ height:70px; }}
-</style>
+<title>{_esc(title)}</title>
+{meta}
+{font_link}
+<style>{css}</style>
 </head>
 <body>
 <main>
+{toggle}
 {chr(10).join(body)}
 </main>
+<script>{PAGE_JS}</script>
 </body>
 </html>"""
     return page, warnings
