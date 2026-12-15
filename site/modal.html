@@ -15,6 +15,8 @@
   body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;background:#0b0f0c;color:#e8f5e9;line-height:1.6}
   body{background-image:linear-gradient(#223526 1px,transparent 1px),linear-gradient(90deg,#223526 1px,transparent 1px);background-size:44px 44px}
   
+  
+  
   main{max-width:1120px;margin:0 auto;padding:0 22px 80px;}
   h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.02em;margin:.35em 0}
   h2{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:1.4em 0 .4em}
@@ -129,6 +131,17 @@
   .space{height:26px}.big-space{height:72px}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
   .reveal.in{opacity:1;transform:none}
+  .grid,.gallery{gap:18px}
+  
+  .row-flex{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch;margin:22px 0;text-align:left}
+  .row-flex>*{flex:1 1 240px}
+  .col-flex{display:flex;flex-direction:column;gap:18px}
+  .box{background:#121a13;border:1px solid #223526;border-radius:10px;padding:30px;margin:24px 0;text-align:left}
+  
+  
+  
+  
+  
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
   @media (max-width:720px){
     .burger{display:block;margin-left:auto}
