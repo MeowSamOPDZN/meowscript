@@ -1,0 +1,10 @@
+title**MeowTodo**
+desc**Tasks that save themselves**
+template**app**
+nav**MeowTodo | Tasks # | Login #**
+hero**Get it done | Your tasks save to the backend automatically. | Add a task | #**
+auth**email**
+todo**yes**
+notes**yes**
+poll**Hardest subject? | Maths, Science, English, Hindi**
+footer**MeowTodo | small steps daily**
