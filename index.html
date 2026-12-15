@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeowScript - make a website the easy way</title>
+<meta name="description" content="MeowScript is a super easy language for making websites. Write heading**Hello** and get a real web page. Learn it in one hour.">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#17141f; color:#f5f1ff; }
+  header { padding:34px 22px 8px; max-width:1180px; margin:0 auto; }
+  h1 { font-size:clamp(36px,6vw,64px); margin:0; line-height:1; }
+  h1 span { color:#ff8fab; }
+  .tag { font-size:20px; opacity:.85; max-width:640px; line-height:1.5; }
+  code { background:#2a2438; padding:2px 8px; border-radius:7px; color:#ffd6e7; }
+  .bar { max-width:1180px; margin:18px auto 0; padding:0 22px; display:flex; gap:10px; flex-wrap:wrap; }
+  button { background:#2a2438; color:#f5f1ff; border:1px solid #453b5e; border-radius:999px;
+           padding:10px 18px; font-size:15px; font-weight:600; cursor:pointer; }
+  button:hover { background:#3a3152; }
+  button.hot { background:#e64980; border-color:#e64980; color:#fff; }
+  .play { max-width:1180px; margin:16px auto; padding:0 22px; display:grid;
+          grid-template-columns:1fr 1fr; gap:16px; }
+  textarea { width:100%; height:520px; background:#100d17; color:#ffe3ef; border:1px solid #453b5e;
+             border-radius:18px; padding:18px; font:16px/1.65 ui-monospace, monospace; resize:vertical; }
+  iframe { width:100%; height:520px; border:1px solid #453b5e; border-radius:18px; background:#fff; }
+  .warn { max-width:1180px; margin:0 auto; padding:0 22px; color:#ffb3c6; min-height:22px; }
+  section { max-width:1180px; margin:0 auto; padding:26px 22px 60px; }
+  h2 { font-size:32px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:#221c30; border-radius:18px; padding:18px; }
+  .card p { opacity:.85; line-height:1.5; margin:8px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  td { padding:11px 10px; border-bottom:1px solid #332a47; vertical-align:top; }
+  td:first-child { white-space:nowrap; }
+  footer { text-align:center; padding:26px; opacity:.7; }
+  @media (max-width:800px) { .play { grid-template-columns:1fr; } textarea, iframe { height:380px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meow<span>Script</span></h1>
+  <p class="tag">Make a website the easy way. One line, one thing.
+  Write <code>heading**Hello World!**</code> and you get a real web page.
+  No brackets. No closing tags. Learn the whole language in one hour.</p>
+</header>
+
+<div class="bar">
+  <button data-example="hello">Hello World</button>
+  <button data-example="mypage">My Page</button>
+  <button data-example="shop">Small Shop</button>
+  <button data-example="school">School Project</button>
+  <button id="download" class="hot">Download my page</button>
+  <button id="copy">Copy HTML</button>
+</div>
+
+<div class="play">
+  <textarea id="code" spellcheck="false"></textarea>
+  <iframe id="preview" title="preview"></iframe>
+</div>
+<p class="warn" id="warn"></p>
+
+<section>
+  <h2>Learn it in 10 minutes</h2>
+  <div class="grid">
+    <div class="card"><code>heading**Hi**</code><p>Big words at the top. That is step one, done.</p></div>
+    <div class="card"><code>text**I like cats**</code><p>Normal words. Write as many lines as you want.</p></div>
+    <div class="card"><code>theme**dark**</code><p>Pick a look: light, dark, pink, blue, green, sunset.</p></div>
+    <div class="card"><code>button**Go | https://x.com**</code><p>A button. Words first, then a line, then the link.</p></div>
+  </div>
+
+  <h2>Every word in the language</h2>
+  <p>That is the full list. There is nothing else to learn.</p>
+  <table id="docs"></table>
+
+  <h2>Use it on your computer</h2>
+  <p>Python way:</p>
+  <p><code>pip install meowscript</code> then <code>meow page.meow</code> makes <code>page.html</code></p>
+  <p>Or in Python: <code>from meowscript import compile</code></p>
+</section>
+<footer>MeowScript by MeowSamOPDZN Studio</footer>
+
+<script src="meow.js"></script>
+<script>
+const examples = {
+  hello: `title**Hello World!**
+theme**pink**
+center**yes**
+emoji**🐱**
+heading**Hello World!**
+text**I made this page with MeowScript. It took one minute.**
+button**Click me | https://example.com**
+small**made by me**`,
+  mypage: `title**My Page**
+theme**dark**
+heading**Hi, I am Sam**
+text**I build AI, websites and games.**
+sub**My things**
+card**MNAI | My AI chat website**
+card**Qibroo | My browser**
+card**MeowScript | This easy language**
+sub**I like**
+list**coding, music, badminton, my dog Lily**
+quote**Small steps every day.**
+button**Say hi | https://example.com**`,
+  shop: `title**My Shop**
+theme**sunset**
+center**yes**
+heading**Sam's Sticker Shop**
+text**Cool stickers, small price.**
+card**Cat sticker | Rs 20**
+card**Rocket sticker | Rs 30**
+card**Rainbow sticker | Rs 25**
+bold**Free delivery in my school**
+button**Order now | https://example.com**`,
+  school: `title**Water Cycle**
+theme**blue**
+heading**The Water Cycle**
+text**Water goes up, makes clouds, and falls as rain.**
+numbered**Evaporation, Condensation, Precipitation, Collection**
+quote**Rain is water coming home.**
+small**Class project**`
+};
+
+const docs = [
+  ["title**My Page**", "Name in the browser tab"],
+  ["heading**Hi**", "Big heading"],
+  ["sub**About me**", "Smaller heading"],
+  ["text**Hello**", "Normal paragraph. *word* is italic"],
+  ["bold**Wow**", "Bold paragraph"],
+  ["small**tiny note**", "Small grey text"],
+  ["quote**Be kind**", "Big quote with a line"],
+  ["code**print(1)**", "Code box"],
+  ["emoji**🚀**", "One huge emoji"],
+  ["list**a, b, c**", "Bullet list, commas split it"],
+  ["numbered**a, b, c**", "Number list"],
+  ["button**Go | https://x.com**", "Button with a link"],
+  ["link**My site | https://x.com**", "Simple link"],
+  ["image**https://x.com/cat.jpg | a cat**", "Picture"],
+  ["video**https://youtu.be/xxxx**", "YouTube or mp4 video"],
+  ["card**Title | some text**", "A neat card box"],
+  ["theme**dark**", "light, dark, pink, blue, green, sunset"],
+  ["bg**#111111**", "Your own background colour"],
+  ["color**white**", "Your own text colour"],
+  ["center**yes**", "Put everything in the middle"],
+  ["line****", "A line across the page"],
+  ["space**big**", "Empty space, small or big"],
+  ["// note", "Comment. The page ignores it"]
+];
+
+const codeEl = document.getElementById("code");
+const preview = document.getElementById("preview");
+const warn = document.getElementById("warn");
+let lastHtml = "";
+
+function run() {
+  const out = compile(codeEl.value);
+  lastHtml = out.html;
+  preview.srcdoc = out.html;
+  warn.textContent = out.warnings.length ? out.warnings.join("  ") : "";
+}
+codeEl.addEventListener("input", run);
+
+document.querySelectorAll("[data-example]").forEach(btn => {
+  btn.addEventListener("click", () => { codeEl.value = examples[btn.dataset.example]; run(); });
+});
+document.getElementById("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastHtml], { type: "text/html" }));
+  a.download = "my-page.html";
+  a.click();
+});
+document.getElementById("copy").addEventListener("click", async (e) => {
+  await navigator.clipboard.writeText(lastHtml);
+  e.target.textContent = "Copied";
+  setTimeout(() => e.target.textContent = "Copy HTML", 1500);
+});
+
+document.getElementById("docs").innerHTML = docs
+  .map(d => `<tr><td><code>${d[0].replace(/</g, "&lt;")}</code></td><td>${d[1]}</td></tr>`).join("");
+
+codeEl.value = examples.hello;
+run();
+</script>
+</body>
+</html>
