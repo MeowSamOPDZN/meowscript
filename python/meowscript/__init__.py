@@ -8,7 +8,9 @@ import datetime
 import html as _html
 import re
 
-__version__ = "0.5.0"
+from ._shared import APP_CSS, APP_RUNTIME, BACKEND_JS
+
+__version__ = "0.6.0"
 
 THEMES = {
     "light": dict(bg="#fff8f0", fg="#23202b", accent="#7c4dff", accent2="#ff8fab", card="#ffffff", muted="#6b6478", line="#eadff2"),
@@ -29,6 +31,20 @@ TEMPLATES = {
     "blog": dict(theme="light", bg="#fdfbf7", fg="#26221c", accent="#b3541e", accent2="#e0a458", card="#ffffff", muted="#7a7264", line="#ece4d4", font="serif", radius="12px", hero="left", narrow=True),
     "restaurant": dict(theme="dark", bg="#160f0a", fg="#f7ead9", accent="#d4a24e", accent2="#b3541e", card="#221610", muted="#c2a98c", line="#3a2718", font="serif", radius="16px", hero="center"),
     "app": dict(theme="blue", bg="#f2f7ff", fg="#0b1f3a", accent="#2563eb", accent2="#06b6d4", card="#ffffff", muted="#5b7290", line="#dbeafe", font="inter", radius="26px", hero="center"),
+    "social": dict(theme="dark", bg="#0f0f14", fg="#f4f4f8", accent="#7c5cff", accent2="#ff5c8a", card="#1a1a24", muted="#a0a0b4", line="#2a2a3a", font="inter", radius="20px", hero="center", narrow=True),
+    "dashboard": dict(theme="blue", bg="#f4f6fb", fg="#101828", accent="#175cd3", accent2="#12b76a", card="#ffffff", muted="#667085", line="#e4e7ec", font="inter", radius="14px", hero="left"),
+    "school": dict(theme="light", bg="#fffdf5", fg="#263238", accent="#f59e0b", accent2="#3b82f6", card="#ffffff", muted="#607d8b", line="#fde9c8", font="round", radius="24px", hero="center"),
+    "hotel": dict(theme="dark", bg="#101418", fg="#f2ede4", accent="#c9a45c", accent2="#7a5c2e", card="#1a2027", muted="#b0a894", line="#2c333c", font="serif", radius="10px", hero="center"),
+    "music": dict(theme="dark", bg="#12081c", fg="#f6efff", accent="#a855f7", accent2="#ec4899", card="#20102f", muted="#b8a3d9", line="#37204d", font="poppins", radius="24px", hero="center", glow=True),
+    "news": dict(theme="light", bg="#ffffff", fg="#111111", accent="#c81e1e", accent2="#111111", card="#fafafa", muted="#5f5f5f", line="#e5e5e5", font="serif", radius="6px", hero="left", narrow=True),
+    "gym": dict(theme="dark", bg="#0c0d0c", fg="#f2f5f0", accent="#84cc16", accent2="#f97316", card="#171a16", muted="#a3ad9f", line="#2a2f28", font="space", radius="16px", hero="left"),
+    "travel": dict(theme="blue", bg="#f2fbff", fg="#0c2d3d", accent="#0891b2", accent2="#f59e0b", card="#ffffff", muted="#5b7d8c", line="#d6eef7", font="poppins", radius="22px", hero="center"),
+    "forum": dict(theme="light", bg="#f6f7f9", fg="#1c2430", accent="#2563eb", accent2="#7c3aed", card="#ffffff", muted="#64748b", line="#e2e8f0", font="inter", radius="14px", hero="left", narrow=True),
+    "video": dict(theme="dark", bg="#0a0a0a", fg="#f5f5f5", accent="#ef4444", accent2="#f97316", card="#171717", muted="#a3a3a3", line="#2b2b2b", font="inter", radius="16px", hero="left"),
+    "clinic": dict(theme="green", bg="#f4fbf8", fg="#12362b", accent="#0e9f6e", accent2="#0ea5e9", card="#ffffff", muted="#5c7a6e", line="#d3efe2", font="inter", radius="20px", hero="center"),
+    "realestate": dict(theme="light", bg="#faf8f4", fg="#22201c", accent="#b45309", accent2="#166534", card="#ffffff", muted="#7c766a", line="#ece4d6", font="poppins", radius="16px", hero="center"),
+    "jobs": dict(theme="blue", bg="#f7faff", fg="#12263a", accent="#0b66c3", accent2="#00a86b", card="#ffffff", muted="#5d7488", line="#dcebf7", font="inter", radius="16px", hero="center"),
+    "game": dict(theme="dark", bg="#0d0a1f", fg="#efeaff", accent="#22d3ee", accent2="#e879f9", card="#1a1433", muted="#aaa0d6", line="#2e2560", font="space", radius="18px", hero="center", glow=True),
 }
 
 FONTS = {
@@ -40,6 +56,7 @@ FONTS = {
 }
 
 CSS = r'''
+  :root{--meow-card:__CARD__;--meow-line:__LINE__;--meow-bg:__BG__}
   *{box-sizing:border-box} [hidden]{display:none!important}
   html{scroll-behavior:smooth}
   body{margin:0;font-family:__FONT__,system-ui,sans-serif;background:__BG__;color:__FG__;line-height:1.6}
@@ -349,7 +366,7 @@ def _link_bits(p):
     return " ".join(bits) or url, url
 
 
-def compile(source):
+def _compile_full(source):
     """MeowScript code in, full HTML page out. Returns (html, warnings)."""
     warnings = []
     title = "My MeowScript Page"
@@ -365,6 +382,15 @@ def compile(source):
                 align="", custom_css="", gradient="", bg_image="", shadow="", sticky=True)
     stack = []
     pending = {"class": "", "id": ""}
+    # full-stack spec: any app word turns the backend on by itself
+    spec = {"title": "", "collections": [], "custom": {}, "backend": False}
+    src_lines = [l.strip().lower() for l in str(source).splitlines()]
+    wants_cart = any(l.startswith(w + "**") for l in src_lines for w in ("cart", "checkout", "shop"))
+
+    def use_collection(name):
+        spec["backend"] = True
+        if name and name not in spec["collections"]:
+            spec["collections"].append(name)
     body = []
     group = None
 
@@ -419,6 +445,7 @@ def compile(source):
 
         if word == "title":
             title = text
+            spec["title"] = text
         elif word in ("desc", "description"):
             desc = text
         elif word == "template":
@@ -581,8 +608,9 @@ def compile(source):
             add_group("review", f'<div class="card review"><div class="stars">★★★★★</div><p>“{_pretty(parts[0])}”</p><strong>{_pretty(p(1))}</strong>{role}</div>')
         elif word == "product":
             pic = f'<img src="{_url(p(2))}" alt="{_esc(parts[0])}" loading="lazy">' if p(2) else '<div class="product-emoji">🛍️</div>'
-            btn = f'<a class="btn small-btn" href="{_url(p(3))}">Buy now</a>' if p(3) else ""
-            add_group("product", f'<div class="card product">{pic}<h3>{_pretty(parts[0])}</h3><div class="price">{_pretty(p(1))}</div>{btn}</div>')
+            price_num = re.sub(r"[^0-9.]", "", p(1))
+            buy = (f'<button class="btn small-btn" data-add-cart="{_esc(parts[0])}" data-price="{price_num}">Add to cart 🛒</button>' if wants_cart else f'<a class="btn small-btn" href="{_url(p(3))}">Buy now</a>' if p(3) else "")
+            add_group("product", f'<div class="card product">{pic}<h3>{_pretty(parts[0])}</h3><div class="price">{_pretty(p(1))}</div>{buy}</div>')
         elif word == "team":
             if re.match(r"https?:", p(2)):
                 pic = f'<img class="avatar" src="{_url(p(2))}" alt="">'
@@ -657,10 +685,12 @@ def compile(source):
                 else:
                     kind = "email" if "email" in f.lower() else "tel" if re.search(r"phone|tel", f, re.I) else "text"
                     inputs += f'<label>{_esc(f)}<input name="{_esc(f)}" type="{kind}" required></label>'
-            push(f'<form class="form reveal" data-meow-form><h3>{_pretty(parts[0] or "Contact us")}</h3>{inputs}<button class="btn" type="submit">{_pretty(p(2) or "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>')
+            use_collection("submissions")
+            push(f'<form class="form reveal" data-meow-form="{_esc(parts[0] or "Contact us")}"><h3>{_pretty(parts[0] or "Contact us")}</h3>{inputs}<button class="btn" type="submit">{_pretty(p(2) or "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>')
         elif word == "newsletter":
             sub = f"<p>{_pretty(p(1))}</p>" if p(1) else ""
-            push(f'<form class="form newsletter reveal" data-meow-form><h3>{_pretty(parts[0] or "Join our newsletter")}</h3>{sub}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">{_pretty(p(2) or "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>')
+            use_collection("submissions")
+            push(f'<form class="form newsletter reveal" data-meow-form="newsletter"><h3>{_pretty(parts[0] or "Join our newsletter")}</h3>{sub}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">{_pretty(p(2) or "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>')
         elif word in ("modal", "popup"):
             h = 7
             for ch in text:
@@ -705,6 +735,82 @@ def compile(source):
                 push(f'<div class="video reveal"><iframe src="https://www.youtube.com/embed/{yt.group(1)}" allowfullscreen loading="lazy"></iframe></div>')
             else:
                 push(f'<video class="reveal" controls src="{_url(text)}"></video>')
+        elif word in ("backend", "server"):
+            spec["backend"] = True
+        elif word in ("auth", "login", "signup"):
+            spec["backend"] = True
+            push('<div class="meow-app reveal" data-meow-auth><form class="form"><div class="auth-tabs"><button type="button" class="tab-btn on" data-auth-mode="signup">Sign up</button><button type="button" class="tab-btn" data-auth-mode="login">Log in</button></div><h3 data-auth-title>Create your account</h3><label>Your name<input name="name" type="text" placeholder="Sam"></label><label>Email<input name="email" type="email" required placeholder="you@email.com"></label><label>Password<input name="password" type="password" required minlength="4" placeholder="••••••••"></label><button class="btn" type="submit">Go 🚀</button></form><div class="meow-who form" hidden></div></div>')
+        elif word == "profile":
+            spec["backend"] = True
+            push('<p class="reveal" data-meow-profile>👤 Not logged in yet</p>')
+        elif word in ("database", "db", "api"):
+            name = re.sub(r"[^a-z0-9_]", "", (parts[0] or "items").lower())
+            if p(1) and "," not in p(1):
+                spec["custom"][name] = p(1)
+            use_collection(name)
+            if word == "api":
+                extra = f', or action custom name <code>{_esc(name)}</code>' if spec["custom"].get(name) else ""
+                push(f'<p class="small">API ready: <code>POST /api/meow</code> with action list/create and collection <code>{_esc(name)}</code>{extra}</p>')
+        elif word in ("crud", "posts", "feed", "todo", "comments", "notes"):
+            preset = {"posts": ("posts", "title,text", "Write a post"), "feed": ("posts", "title,text", "Share something"),
+                      "todo": ("todos", "task", "Add a task"), "comments": ("comments", "name,text", "Leave a comment"),
+                      "notes": ("notes", "title,text", "New note")}.get(word)
+            if word == "crud":
+                col = re.sub(r"[^a-z0-9_]", "", (parts[0] or "items").lower())
+                fields = ",".join(s.strip() for s in (p(1) or "title,text").split(","))
+                label = "Add to " + col
+            else:
+                col, fields, label = preset
+            use_collection(col)
+            inputs = ""
+            for f in fields.split(","):
+                if re.search(r"text|body|desc", f, re.I):
+                    inputs += f'<label>{_esc(f)}<textarea name="{_esc(f)}" rows="3" required></textarea></label>'
+                else:
+                    inputs += f'<label>{_esc(f)}<input name="{_esc(f)}" type="text" required></label>'
+            push(f'<div class="meow-app reveal" data-meow-list="{_esc(col)}" data-fields="{_esc(fields)}"><form class="form"><h3>{_esc(label)}</h3>{inputs}<button class="btn" type="submit">Save</button></form><input class="search" type="search" placeholder="Search..." data-meow-filter><div class="meow-items"></div></div>')
+        elif word in ("chat", "realtime"):
+            room = re.sub(r"[^a-z0-9_]", "", (parts[0] or "general").lower()) or "general"
+            spec["backend"] = True
+            push(f'<div class="meow-app reveal" data-meow-chat="{_esc(room)}"><h3>💬 {_esc(p(1) or room)}</h3><div class="meow-chat-log"></div><form class="meow-chat-form"><input name="text" type="text" placeholder="Type a message..." autocomplete="off"><button class="btn" type="submit">Send</button></form></div>')
+        elif word in ("cart", "shop", "checkout"):
+            use_collection("orders")
+            push('<div class="meow-app reveal" data-meow-cart><h3>🛒 Your cart (<span data-cart-count>0</span>)</h3><div class="meow-cart-rows"></div><div class="meow-cart-total">Total: ₹0</div><form class="form" data-meow-checkout><h3>Checkout</h3><label>Your name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Address<textarea name="address" rows="2" required></textarea></label><button class="btn" type="submit">Place order</button><p class="small">Pay when it arrives, or connect a payment gateway later.</p></form></div>')
+        elif word == "pay":
+            use_collection("orders")
+            push(f'<button class="btn reveal" data-meow-pay="{_esc(p(1) or "order")}" data-price="{_esc(p(0))}">Pay {_pretty(p(0))}{" · " + _pretty(p(1)) if p(1) else ""}</button>')
+        elif word in ("upload", "photos"):
+            use_collection("uploads")
+            head = p(0) if p(0) and p(0) != "yes" else "Upload a photo"
+            push(f'<div class="meow-app reveal" data-meow-upload><form class="form"><h3>📸 {_esc(head)}</h3><label>Pick a photo<input type="file" accept="image/*"></label><p class="small">Under 900KB, saved to your backend.</p></form><div class="meow-items meow-upload-grid"></div></div>')
+        elif word in ("poll", "vote"):
+            use_collection("polls")
+            opts = [s.strip() for s in (p(1) or "Yes, No").split(",") if s.strip()]
+            buttons = "".join(f'<button class="btn ghost" data-vote="{_esc(o)}">{_pretty(o)}</button>' for o in opts)
+            push(f'<div class="meow-app reveal" data-meow-poll="{_esc(parts[0] or "poll")}" data-options="{_esc(",".join(opts))}"><h3>🗳️ {_pretty(parts[0] or "Poll")}</h3><div>{buttons}</div><div class="meow-poll-results"></div></div>')
+        elif word in ("booking", "book"):
+            use_collection("bookings")
+            head = p(0) if p(0) and p(0) != "yes" else "Book now"
+            push(f'<form class="form reveal" data-meow-form="booking" data-collection="bookings"><h3>📅 {_pretty(head)}</h3><label>Your name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time"></label><label>Note<textarea name="note" rows="2"></textarea></label><button class="btn" type="submit">Book it</button><p class="form-ok" hidden>Booked 🎉 See you soon.</p></form>')
+        elif word in ("admin", "dashboard"):
+            spec["backend"] = True
+            push('<div class="meow-app reveal" data-meow-admin><form class="form"><h3>🛠️ Admin</h3><label>Admin key<input name="key" type="password" placeholder="MEOW_ADMIN key, blank in demo"></label><button class="btn" type="submit">Show my data</button></form><div class="meow-admin-out"></div></div>')
+        elif word in ("likes", "like"):
+            use_collection("likes")
+            push('<button class="btn ghost meow-like reveal" data-meow-like>❤️ <span>0</span></button>')
+        elif word in ("live", "visitors"):
+            use_collection("hits")
+            push('<p class="reveal">👀 <strong data-meow-live>...</strong> visits so far</p>')
+        elif word in ("bot", "assistant"):
+            greet = p(0) if p(0) and p(0) != "yes" else "Hi! Ask me anything."
+            push(f'<div class="meow-app reveal" data-meow-bot="{_esc(greet)}" data-rules="{_esc(p(1))}"><h3>🤖 Help bot</h3><div class="meow-chat-log"></div><form class="meow-chat-form"><input name="text" type="text" placeholder="Ask something..." autocomplete="off"><button class="btn" type="submit">Ask</button></form></div>')
+        elif word == "map":
+            from urllib.parse import quote
+            push(f'<iframe class="map-embed reveal" loading="lazy" title="map" src="https://maps.google.com/maps?q={quote(text)}&output=embed"></iframe>')
+        elif word == "livesearch":
+            col = re.sub(r"[^a-z0-9_]", "", (parts[0] or "posts").lower())
+            use_collection(col)
+            push(f'<div class="meow-app reveal" data-meow-list="{_esc(col)}" data-fields="title,text" data-live><input class="search" type="search" placeholder="Search {_esc(col)}..." data-meow-filter><div class="meow-items"></div></div>')
         else:
             warnings.append("unknown word: " + word)
     flush()
@@ -782,7 +888,7 @@ def compile(source):
                            "slide": ".reveal{transform:translateX(-34px)}",
                            "zoom": ".reveal{transform:scale(.92)}",
                            "bounce": ".reveal{transform:translateY(34px)} .reveal.in{transition:opacity .6s,transform .7s cubic-bezier(.2,1.6,.4,1)}" }.get(knob["anim"], ""),
-        "__CUSTOMCSS__": knob["custom_css"],
+        "__CUSTOMCSS__": (APP_CSS if spec["backend"] else "") + knob["custom_css"],
         "__KNOB_PILL__": ".btn{border-radius:999px;padding:15px 34px;font-weight:600}" if knob["pill"] or (tpl or {}).get("pill") else "",
         "__PLAIN__": plain_css,
         "__GAP__": str(knob["gap"]),
@@ -804,6 +910,8 @@ def compile(source):
     if dark_toggle:
         toggle = """<button class="btn ghost" onclick="document.body.style.filter=document.body.style.filter?'':'invert(1) hue-rotate(180deg)'">🌙 Dark / Light</button>"""
 
+    app_script = f"<script>{APP_RUNTIME}</script>" if spec["backend"] else ""
+    spec["title"] = title
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -820,6 +928,33 @@ def compile(source):
 {chr(10).join(body)}
 </main>
 <script>{PAGE_JS}</script>
+{app_script}
 </body>
 </html>"""
+    return page, warnings, spec
+
+
+def compile(source):
+    """MeowScript code in, full HTML page out. Returns (html, warnings)."""
+    page, warnings, _spec = _compile_full(source)
     return page, warnings
+
+
+def build_app(source):
+    """One .meow file in, a whole full-stack app out.
+
+    Returns (files, warnings) where files maps paths like
+    "index.html" and "api/meow.js" to their contents.
+    """
+    import json as _json
+    page, warnings, spec = _compile_full(source)
+    files = {"index.html": page}
+    if spec["backend"]:
+        files["api/meow.js"] = BACKEND_JS.replace("__MEOW_SPEC__", _json.dumps(spec))
+        files["vercel.json"] = _json.dumps({"cleanUrls": True}, indent=2)
+        files["README-app.md"] = (
+            "# " + spec["title"] + "\n\nMade with MeowScript. Deploy this folder on Vercel "
+            "and the backend at /api/meow just works.\nSet MEOW_ADMIN in your host settings "
+            "to use the admin dashboard.\nServerless data can reset on cold starts; "
+            "run meow serve page.meow for a real SQLite database.\n")
+    return files, warnings
