@@ -1,0 +1,17 @@
+title**Meow Store App**
+desc**A real shop with cart, checkout and accounts**
+template**shop**
+nav**Meow Store | Shop #shop | Cart #cart | Login #login**
+hero**Cute things, real orders | Cart, checkout and accounts, all from one file. | Shop now | #shop**
+search**Search products...**
+section**Best sellers**
+product**Cat sticker pack | ₹199 | https://picsum.photos/seed/cat/500/400**
+product**Rocket tee | ₹699 | https://picsum.photos/seed/rocket/500/400**
+product**Rainbow plush | ₹899 | https://picsum.photos/seed/rainbow/500/400**
+product**Space mug | ₹399 | https://picsum.photos/seed/mug/500/400**
+cart**yes**
+auth**email**
+poll**What should we make next? | Hoodie, Cap, Notebook**
+newsletter**Get 10% off | One fun email a week | Join**
+admin**yes**
+footer**Meow Store | Cute things, small prices**
