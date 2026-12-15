@@ -5,9 +5,10 @@ language: [en]
 
 # MeowScript
 
-Professional websites, easy words. One line, one thing.
-Pick a template, add components, ship a site that rivals React pages -
-in about 10 minutes of code.
+Full-stack apps, easy words. One line, one thing - and the backend
+comes with it. Auth, database, realtime chat, shop cart, uploads,
+polls, admin dashboard: each is a single line. A whole app fits in
+double-digit lines, no React, no server code to write.
 
 ```text
 title**Flowboard**
@@ -25,6 +26,77 @@ footer**Flowboard | Calm project planning | Pricing #pricing**
 That is a full professional page: sticky glass nav, gradient hero,
 feature grid, pricing, FAQ accordion, call-to-action and footer.
 No brackets, no closing tags, no JavaScript to write.
+
+
+## Full-stack: one line each, backend included
+
+```text
+title**MeowApp**
+template**social**
+nav**MeowApp | Feed # | Chat # | Shop #**
+hero**One file. Whole app. | Accounts, database, chat, shop. | Try it | #**
+auth**email**
+posts**yes**
+chat**general | Live chat**
+product**Cat tee | ₹699**
+cart**yes**
+poll**Best feature? | Chat, Shop, Posts**
+upload**Share a photo**
+admin**yes**
+footer**MeowApp | one line each**
+```
+
+13 lines. That is a working app: signup/login with hashed passwords,
+a post feed saved in a database, a realtime chat room, a shop with
+cart and checkout orders, photo uploads, voting, and an admin
+dashboard. Live demo: https://meowscript-app.vercel.app
+(source in `examples/mega-app.meow`, 23 lines with everything).
+
+| write | you get |
+|---|---|
+| `auth**email**` | login + signup, hashed passwords, sessions |
+| `profile**yes**` | who is logged in |
+| `posts**yes**` / `feed**yes**` | feed with database, search, delete |
+| `crud**notes \| title, text**` | any table: add, list, search, delete |
+| `database**things**` | a database collection |
+| `api**hello \| Hi!**` | your own API endpoint |
+| `chat**general \| Live chat**` | realtime room (2s refresh) |
+| `cart**yes**` | cart + checkout, products get Add buttons |
+| `pay**499 \| Pro**` | pay button that saves an order |
+| `upload**Share a photo**` | photo upload + gallery |
+| `poll**Best? \| Cat, Dog**` | voting with live results |
+| `todo**yes**` / `notes**yes**` / `comments**yes**` | saved lists |
+| `booking**Book a table**` | booking form to backend |
+| `form**...**` / `newsletter**...**` | submissions saved to backend |
+| `admin**yes**` | dashboard for all your data (MEOW_ADMIN key) |
+| `likes**yes**` / `live**visitors**` | like + visit counters |
+| `bot**Hi \| price: free**` | help bot from your rules |
+| `map**Basti, India**` | live map |
+| `livesearch**posts**` | live search over a collection |
+| `backend**yes**` | backend on by itself |
+
+### Run it three ways
+
+```bash
+pip install meowscript
+meow serve page.meow   # page + backend + real SQLite database, localhost:8000
+meow app page.meow     # full-stack folder: index.html + api/meow.js
+meow page.meow         # just the page (app features demo in-browser)
+```
+
+Deploy the `meow app` folder on Vercel and `/api/meow` works as a
+serverless backend. Honest limits: serverless data lives in memory
+and can reset on cold starts (`meow serve` keeps it forever in
+SQLite), chat refreshes every 2 seconds instead of websockets, and
+`pay**` saves orders - connect a real gateway to take money. In the
+playground or a plain file, app features fall back to browser
+storage so everything still demos.
+
+More templates: social, dashboard, school, hotel, music, news, gym,
+travel, forum, video, clinic, realestate, jobs, game - plus the
+original modal, saas, landing, portfolio, shop, blog, restaurant, app.
+Full-stack examples in `examples/`: mega-app (23 lines), shop-app,
+chat-app, social-app, blog-app, todo-app, booking-app.
 
 ## Templates
 
@@ -51,10 +123,10 @@ Playground with template picker: https://meowscript-two.vercel.app
 
 ```bash
 pip install meowscript
-meow page.meow
+meow serve page.meow
 ```
 
-That makes `page.html`. Or use it in code:
+That runs your app with backend and database. Or use it in code:
 
 ```python
 from meowscript import compile
@@ -64,7 +136,8 @@ html, warnings = compile("template**saas**\nhero**Hi | Yo | Go | #**")
 ## JavaScript
 
 ```js
-const { compile } = require("./meow.js");
+const { compile, buildApp } = require("./meow.js");
+const { files } = buildApp(source); // index.html + api/meow.js
 const { html, warnings } = compile("heading**Hi**");
 ```
 
