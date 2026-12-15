@@ -1,0 +1,13 @@
+title**MeowSocial**
+desc**Feed, photos, likes, chat**
+template**social**
+nav**MeowSocial | Feed # | Photos # | Chat #**
+hero**Your people, your feed | Posts, photos and chat in one tiny file. | Join free | #**
+auth**email**
+profile**yes**
+feed**yes**
+upload**Share a photo**
+likes**yes**
+chat**lounge | Lounge**
+live**visitors**
+footer**MeowSocial | be kind**
