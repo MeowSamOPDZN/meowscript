@@ -1,0 +1,75 @@
+    else if (word === "backend" || word === "server") { spec.backend = true; }
+    else if (word === "auth" || word === "login" || word === "signup") {
+      spec.backend = true;
+      push(`<div class="meow-app reveal" data-meow-auth><form class="form"><div class="auth-tabs"><button type="button" class="tab-btn on" data-auth-mode="signup">Sign up</button><button type="button" class="tab-btn" data-auth-mode="login">Log in</button></div><h3 data-auth-title>Create your account</h3><label>Your name<input name="name" type="text" placeholder="Sam"></label><label>Email<input name="email" type="email" required placeholder="you@email.com"></label><label>Password<input name="password" type="password" required minlength="4" placeholder="••••••••"></label><button class="btn" type="submit">Go 🚀</button></form><div class="meow-who form" hidden></div></div>`);
+    }
+    else if (word === "profile") { spec.backend = true; push(`<p class="reveal" data-meow-profile>👤 Not logged in yet</p>`); }
+    else if (word === "database" || word === "db" || word === "api") {
+      const name = (parts[0] || "items").toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (parts[1] && !parts[1].includes(",")) spec.custom[name] = parts[1];
+      useCollection(name);
+      if (word === "api") push(`<p class="small">API ready: <code>POST /api/meow</code> with action list/create and collection <code>${esc(name)}</code>${spec.custom[name] ? `, or action custom name <code>${esc(name)}</code>` : ""}</p>`);
+    }
+    else if (word === "crud" || word === "posts" || word === "feed" || word === "todo" || word === "comments" || word === "notes") {
+      const preset = { posts: ["posts", "title,text", "Write a post"], feed: ["posts", "title,text", "Share something"],
+        todo: ["todos", "task", "Add a task"], comments: ["comments", "name,text", "Leave a comment"],
+        notes: ["notes", "title,text", "New note"] }[word];
+      const col = word === "crud" ? (parts[0] || "items").toLowerCase().replace(/[^a-z0-9_]/g, "") : preset[0];
+      const fields = word === "crud" ? (parts[1] || "title,text").split(",").map(s => s.trim()).join(",") : preset[1];
+      const label = word === "crud" ? "Add to " + col : preset[2];
+      useCollection(col);
+      const inputs = fields.split(",").map(f => /text|body|desc/i.test(f)
+        ? `<label>${esc(f)}<textarea name="${esc(f)}" rows="3" required></textarea></label>`
+        : `<label>${esc(f)}<input name="${esc(f)}" type="text" required></label>`).join("");
+      push(`<div class="meow-app reveal" data-meow-list="${esc(col)}" data-fields="${esc(fields)}"><form class="form"><h3>${esc(label)}</h3>${inputs}<button class="btn" type="submit">Save</button></form><input class="search" type="search" placeholder="Search..." data-meow-filter><div class="meow-items"></div></div>`);
+    }
+    else if (word === "chat" || word === "realtime") {
+      const room = (parts[0] || "general").toLowerCase().replace(/[^a-z0-9_]/g, "") || "general";
+      spec.backend = true;
+      push(`<div class="meow-app reveal" data-meow-chat="${esc(room)}"><h3>💬 ${esc(parts[1] || room)}</h3><div class="meow-chat-log"></div><form class="meow-chat-form"><input name="text" type="text" placeholder="Type a message..." autocomplete="off"><button class="btn" type="submit">Send</button></form></div>`);
+    }
+    else if (word === "cart" || word === "shop" || word === "checkout") {
+      useCollection("orders");
+      push(`<div class="meow-app reveal" data-meow-cart><h3>🛒 Your cart (<span data-cart-count>0</span>)</h3><div class="meow-cart-rows"></div><div class="meow-cart-total">Total: ₹0</div><form class="form" data-meow-checkout><h3>Checkout</h3><label>Your name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Address<textarea name="address" rows="2" required></textarea></label><button class="btn" type="submit">Place order</button><p class="small">Pay when it arrives, or connect a payment gateway later.</p></form></div>`);
+    }
+    else if (word === "pay") {
+      useCollection("orders");
+      push(`<button class="btn reveal" data-meow-pay="${esc(parts[1] || "order")}" data-price="${esc(parts[0] || "")}">Pay ${pretty(parts[0] || "")} ${parts[1] ? "· " + pretty(parts[1]) : ""}</button>`);
+    }
+    else if (word === "upload" || word === "photos") {
+      useCollection("uploads");
+      push(`<div class="meow-app reveal" data-meow-upload><form class="form"><h3>📸 ${esc(parts[0] && parts[0] !== "yes" ? parts[0] : "Upload a photo")}</h3><label>Pick a photo<input type="file" accept="image/*"></label><p class="small">Under 900KB, saved to your backend.</p></form><div class="meow-items meow-upload-grid"></div></div>`);
+    }
+    else if (word === "poll" || word === "vote") {
+      useCollection("polls");
+      const opts = (parts[1] || "Yes, No").split(",").map(s => s.trim()).filter(Boolean);
+      push(`<div class="meow-app reveal" data-meow-poll="${esc(parts[0] || "poll")}" data-options="${esc(opts.join(","))}"><h3>🗳️ ${pretty(parts[0] || "Poll")}</h3><div>${opts.map(o => `<button class="btn ghost" data-vote="${esc(o)}">${pretty(o)}</button>`).join("")}</div><div class="meow-poll-results"></div></div>`);
+    }
+    else if (word === "booking" || word === "book") {
+      useCollection("bookings");
+      push(`<form class="form reveal" data-meow-form="booking" data-collection="bookings"><h3>📅 ${pretty(parts[0] && parts[0] !== "yes" ? parts[0] : "Book now")}</h3><label>Your name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time"></label><label>Note<textarea name="note" rows="2"></textarea></label><button class="btn" type="submit">Book it</button><p class="form-ok" hidden>Booked 🎉 See you soon.</p></form>`);
+    }
+    else if (word === "admin" || word === "dashboard") {
+      spec.backend = true;
+      push(`<div class="meow-app reveal" data-meow-admin><form class="form"><h3>🛠️ Admin</h3><label>Admin key<input name="key" type="password" placeholder="MEOW_ADMIN key, blank in demo"></label><button class="btn" type="submit">Show my data</button></form><div class="meow-admin-out"></div></div>`);
+    }
+    else if (word === "likes" || word === "like") {
+      useCollection("likes");
+      push(`<button class="btn ghost meow-like reveal" data-meow-like>❤️ <span>0</span></button>`);
+    }
+    else if (word === "live" || word === "visitors") {
+      useCollection("hits");
+      push(`<p class="reveal">👀 <strong data-meow-live>...</strong> visits so far</p>`);
+    }
+    else if (word === "bot" || word === "assistant") {
+      push(`<div class="meow-app reveal" data-meow-bot="${esc(parts[0] && parts[0] !== "yes" ? parts[0] : "Hi! Ask me anything.")}" data-rules="${esc(parts[1] || "")}"><h3>🤖 Help bot</h3><div class="meow-chat-log"></div><form class="meow-chat-form"><input name="text" type="text" placeholder="Ask something..." autocomplete="off"><button class="btn" type="submit">Ask</button></form></div>`);
+    }
+    else if (word === "map") {
+      push(`<iframe class="map-embed reveal" loading="lazy" title="map" src="https://maps.google.com/maps?q=${encodeURIComponent(text)}&output=embed"></iframe>`);
+    }
+    else if (word === "livesearch") {
+      const col = (parts[0] || "posts").toLowerCase().replace(/[^a-z0-9_]/g, "");
+      useCollection(col);
+      push(`<div class="meow-app reveal" data-meow-list="${esc(col)}" data-fields="title,text" data-live><input class="search" type="search" placeholder="Search ${esc(col)}..." data-meow-filter><div class="meow-items"></div></div>`);
+    }
+    else warnings.push("unknown word: " + word);
