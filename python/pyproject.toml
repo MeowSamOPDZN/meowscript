@@ -15,7 +15,7 @@ requires-python = ">=3.8"
 meow = "meowscript.__main__:main"
 
 [project.urls]
-Homepage = "https://meowscript.vercel.app"
+Homepage = "https://meowscript-two.vercel.app"
 
 [tool.setuptools]
 packages = ["meowscript"]
