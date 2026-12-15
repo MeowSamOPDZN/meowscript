@@ -1,23 +1,30 @@
-title**Compute Cloud**
-desc**Run code anywhere, pay only for seconds**
+title**Modal - Serverless cloud for AI**
+desc**Run AI workloads in the cloud with one decorator**
 template**modal**
-banner**New GPUs are live | See them | #**
-nav**Compute | Product #product | Pricing #pricing | Docs # | Start free #**
-badge**Serverless GPUs**
-hero**Run any code in the cloud | No servers to manage. Write code, we run it, you pay for seconds. | Start building | # | Read docs | #**
-logos**Acme, Globex, Initech, Umbrella**
-section**Why teams switch | Built for heavy jobs**
-feature**⚡ Fast starts | Containers boot in under a second**
-feature**🖥️ Big GPUs | H100s when you need them**
-feature**💸 Pay per second | Idle time is free**
+banner**H100 GPUs now available | See pricing | #pricing**
+nav**Modal | Product #product | Pricing #pricing | Docs # | Blog # | Start free #**
+badge**Serverless GPUs, zero infra**
+hero**Run AI code in the cloud | Add one decorator. We handle GPUs, scaling and cold starts. You just write Python. | Start building free | # | Read the docs | #**
+logos**Ramp, Suno, Quora, Scale, Harvey, Decagon**
+section**It feels local. It runs at scale. | Your code, our cloud**
+code**import modal\n\napp = modal.App("my-app")\n\n@app.function(gpu="H100")\ndef train():\n    print("training on a real GPU")\n\n# run it: modal run app.py**
+feature**⚡ Sub-second starts | Containers boot faster than your coffee cools**
+feature**🖥️ Every GPU | T4 to H100, pick per function**
+feature**📈 Autoscaling | 0 to 1000 containers, then back to zero**
+feature**💸 Pay per second | Idle time costs nothing**
+feature**🔒 Secure by default | Isolated containers, SOC 2**
+feature**🐍 Pure Python | No YAML, no Dockerfiles, no Kubernetes**
 stat**99.99% | Uptime**
 stat**40k+ | Developers**
-stat**12 | Regions**
-section**Pricing | Simple and honest**
-price**Starter | $0 | 5 hours free, Community support | Start | #**
-price**Pro ⭐ | $20/mo | Unlimited jobs, Priority GPUs, Team seats | Go Pro | #**
-price**Enterprise | Custom | SSO, Dedicated support, SLA | Talk to us | #**
-faq**Do I manage servers? | No, we handle everything**
-faq**Can I cancel anytime? | Yes, one click**
-cta**Ship your first job today | Free to start, no card needed | Start free | #**
-footer**Compute | Run code anywhere | Product # | Pricing #pricing | Docs #**
+stat**1B+ | Function calls**
+section**Pricing | Honest, per-second pricing**
+price**Starter | $0 | $30 free credits, Community support, T4 GPUs | Start free | #**
+price**Team ⭐ | $100/mo | H100 access, Team seats, Priority support | Go Team | #**
+price**Enterprise | Custom | SSO, Dedicated cloud, SLA | Talk to us | #**
+review**We deleted our whole infra folder | Engineering lead | AI startup**
+review**From laptop to 500 GPUs in a day | ML engineer | Research lab**
+faq**Do I manage servers? | No. You write functions, we run them**
+faq**What GPUs can I use? | T4, A10G, A100 and H100**
+faq**Can I cancel anytime? | Yes, usage billing stops when you stop**
+cta**Ship your first job today | Free credits, no card needed | Start free | #**
+footer**Modal | Serverless cloud for AI | Product #product | Pricing #pricing | Docs # | Blog #**
