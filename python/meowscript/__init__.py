@@ -342,7 +342,7 @@ def compile(source):
             cite = f"<cite>— {_pretty(p(1))}</cite>" if p(1) else ""
             body.append(f'<blockquote class="reveal">{_pretty(parts[0])}{cite}</blockquote>')
         elif word == "code":
-            body.append(f'<pre class="reveal">{_esc(text)}</pre>')
+            body.append(f'<pre class="reveal">{_esc(text.replace(chr(92)+"n", chr(10)))}</pre>')
         elif word == "emoji":
             body.append(f'<div class="big">{_esc(text)}</div>')
         elif word == "list":
