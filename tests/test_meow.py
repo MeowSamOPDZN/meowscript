@@ -27,3 +27,15 @@ assert "javascript:" not in compile("button**x | javascript:alert(1)**")[0]
 assert len(compile("nope**x**")[1]) == 1
 
 print("all python tests pass")
+
+fine, warnings = compile("\n".join([
+    "template**saas**", "gap**30**", "columns**3**", "anim**zoom**", "hover**glow**",
+    "gradient**#111111, #333333**", "css**.hero h1{letter-spacing:-3px}**",
+    "row****", "col****", "heading**Left**", "end****", "end****",
+    "box****", "text**boxed**", "end****",
+]))
+assert warnings == []
+for k in ["row-flex", "col-flex", "letter-spacing", "repeat(3,1fr)", "__KNOB", "__GAP__"]:
+    assert (k in fine) == (not k.startswith("__")), k
+assert "<script>x" not in compile("css**</style><script>x</script>**")[0]
+print("fine control ok")
