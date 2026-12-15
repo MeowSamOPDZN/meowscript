@@ -79,6 +79,17 @@ side in a grid automatically.
 | `nav**Logo \| Home # \| Pricing #p \| Start #**` | sticky nav, last link is the button |
 | `banner**Sale live \| Shop \| #**` | scrolling marquee strip on top |
 | `dotart**cube, layers, paw, blob**` | glowing green ascii dot-art grid (also circle, heart, star, wave) |
+| `dotart**cube:Inference**` | dot-art with a mono label under it |
+| `label**Inference**` | mono caps section label |
+| `band**Big title \| Sub**` | left technical band heading |
+| `terminal**zsh \| $ modal deploy**` | dark terminal panel |
+| `chips**Qwen, Kimi**` | model / tag chips |
+| `dash**Containers 108, GPU 94%**` | dashboard stat strip |
+| `light**** ... end****` | pale light section band |
+| `numrow**1 \| Title \| Text**` | numbered infra row |
+| `update**Dec 2026 \| News \| About**` | update card, green wave |
+| `bigcta**Ship it \| Sub \| Go \| #**` | huge closing CTA |
+| `footcols**Product: A #, B #; Company: About #**` | footer link columns |
 | `hero**Building blocks\\nfor ~production AI~ \| Sub \| Go \| # \| More \| #**` | `~word~` = accent colour, `\\n` = new line |
 | `hero**Big \| Small \| Button \| # \| Second \| #**` | huge opening section |
 | `badge**New**` | small pill label |
@@ -163,8 +174,8 @@ css**.my-hero .hero h1{letter-spacing:-3px}**
 
 With templates for the 90% and these knobs for the last 10%, a master
 can recreate almost any site 1:1 - see `examples/modal.meow`, a
-modal.com homepage recreated in 30 lines - green marquee banner, logo nav, accent hero, white/dark pill buttons, glowing dot-art shapes, logo row, live at
-https://meowscript-two.vercel.app/modal.html
+full modal.com homepage recreated in 63 lines - green marquee banner, logo nav, accent hero, labelled dot-art, inference/sandboxes/training bands with terminals and chips, numbered infra rows, dashboard strip, pale quote + updates band, big CTA and footer columns, live at
+https://meowscript-modal.vercel.app
 
 Files end with `.meow`. Scroll animations, mobile menu, hover effects
 and responsive layout are built in.
