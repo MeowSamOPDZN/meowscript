@@ -116,6 +116,52 @@ side in a grid automatically.
 | `center**yes**` / `darkmode**yes**` | centre all, dark toggle |
 | `line****` / `space**big**` / `// note` | line, space, comment |
 
+## Fine control (for masters)
+
+Defaults are pro, but every knob is yours:
+
+```text
+gap**30**            spacing between cards
+pad**80**            space at the top
+width**900**         page width
+radius**8**          corner roundness
+columns**3**         exact grid columns (still responsive)
+align**left**        left, center, right
+anim**zoom**         fade, slide, zoom, bounce, none
+hover**glow**        lift, glow, zoom, none
+shadow**big**        big, none
+gradient**#111111, #333333**
+bgimage**https://x.com/bg.jpg**
+sticky**no**         nav stops following
+```
+
+Layout containers - anything inside sits side by side:
+
+```text
+row****
+col****
+heading**Left side**
+text**Words here**
+end****
+col****
+image**https://x.com/pic.jpg | pic**
+end****
+end****
+```
+
+`box**** ... end****` makes a boxed section, `grid**3** ... end****`
+an exact 3-column grid. Name anything with `class**my-hero**` or
+`id**top**`, then style it with the escape hatch:
+
+```text
+css**.my-hero .hero h1{letter-spacing:-3px}**
+```
+
+With templates for the 90% and these knobs for the last 10%, a master
+can recreate almost any site 1:1 - see `examples/modal.meow`, a
+Modal.com-style site in 30 lines, live at
+https://meowscript-two.vercel.app/modal.html
+
 Files end with `.meow`. Scroll animations, mobile menu, hover effects
 and responsive layout are built in.
 
