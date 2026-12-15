@@ -1,13 +1,13 @@
-title**Modal - Serverless cloud for AI**
-desc**Run AI workloads in the cloud with one decorator**
+title**Modal - Building blocks for production AI**
+desc**Cloud infrastructure for teams that train models, build agents, and serve AI applications at scale**
 template**modal**
-banner**H100 GPUs now available | See pricing | #pricing**
-nav**Modal | Product #product | Pricing #pricing | Docs # | Blog # | Start free #**
-badge**Serverless GPUs, zero infra**
-hero**Run AI code in the cloud | Add one decorator. We handle GPUs, scaling and cold starts. You just write Python. | Start building free | # | Read the docs | #**
-logos**Ramp, Suno, Quora, Scale, Harvey, Decagon**
+banner**Model APIs: GPT-6 Sol class intelligence at up to 200 tokens/sec | Learn more | #**
+nav**◆ Modal | Product #product | Pricing #pricing | Docs # | Blog # | Get started #**
+hero**Building blocks\nfor ~production AI~ | Cloud infrastructure for teams that train models, build agents, and serve AI applications at scale. | Get started | # | Contact us | #**
+dotart**cube, layers, paw, blob**
+logos**◐ Linear, LEGORA, ➤ DOORDASH**
 section**It feels local. It runs at scale. | Your code, our cloud**
-code**import modal\n\napp = modal.App("my-app")\n\n@app.function(gpu="H100")\ndef train():\n    print("training on a real GPU")\n\n# run it: modal run app.py**
+code**import modal\n\napp = modal.App("my-app")\n\n@app.function(gpu="H100")\ndef train():\n    print("training on a real GPU")**
 feature**⚡ Sub-second starts | Containers boot faster than your coffee cools**
 feature**🖥️ Every GPU | T4 to H100, pick per function**
 feature**📈 Autoscaling | 0 to 1000 containers, then back to zero**
@@ -27,4 +27,4 @@ faq**Do I manage servers? | No. You write functions, we run them**
 faq**What GPUs can I use? | T4, A10G, A100 and H100**
 faq**Can I cancel anytime? | Yes, usage billing stops when you stop**
 cta**Ship your first job today | Free credits, no card needed | Start free | #**
-footer**Modal | Serverless cloud for AI | Product #product | Pricing #pricing | Docs # | Blog #**
+footer**Modal | Building blocks for production AI | Product #product | Pricing #pricing | Docs #**
