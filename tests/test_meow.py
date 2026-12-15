@@ -54,3 +54,42 @@ for k in ["banner-track", "logo-mark", "dotart-grid", "accent", "btn white", "bt
     assert k in modalish, k
 assert len(compile("dotart**nope**")[1]) == 1
 print("modal homepage ok")
+
+# full-stack: one line each, backend included
+from meowscript import build_app
+app_src = "\n".join([
+    "title**Mega**", "template**social**", "auth**email**", "profile**yes**",
+    "posts**yes**", "chat**general | Live**", "product**Tee | 699**", "cart**yes**",
+    "poll**Best? | A, B**", "upload**yes**", "todo**yes**", "booking**Book**",
+    "api**hello | Hi there**", "likes**yes**", "live**visitors**", "admin**yes**",
+    "crud**notes | title, text**", "database**things**", "comments**yes**",
+    "bot**Hi | price: free**", "map**Basti**", "pay**499 | Pro**", "livesearch**posts**",
+])
+page, warnings = compile(app_src)
+assert warnings == [], warnings
+for k in ["data-meow-auth", "data-meow-chat", "data-meow-cart", "data-meow-poll",
+          "data-meow-upload", "data-meow-admin", "data-add-cart"]:
+    assert k in page, k
+files, warnings = build_app(app_src)
+assert warnings == [] and "scryptSync" in files["api/meow.js"]
+for t in ["social", "dashboard", "school", "hotel", "music", "news", "gym",
+          "travel", "forum", "video", "clinic", "realestate", "jobs", "game"]:
+    assert compile(f"template**{t}**\nheading**x**")[1] == [], t
+
+# python backend with real sqlite
+import tempfile
+from meowscript.server import Store
+store = Store(os.path.join(tempfile.mkdtemp(), "t.db"),
+              {"title": "T", "collections": ["posts"], "custom": {"hello": "hi"}})
+code, out = store.handle({"action": "signup", "name": "Sam",
+                          "email": "sam@test.com", "password": "secret1"}, {})
+assert code == 200, out
+auth = {"authorization": "Bearer " + out["token"]}
+code, out = store.handle({"action": "create", "collection": "posts",
+                          "data": {"title": "Hi"}}, auth)
+assert code == 200 and out["item"]["by"] == "Sam"
+code, out = store.handle({"action": "list", "collection": "posts"}, {})
+assert len(out["items"]) == 1
+assert store.handle({"action": "custom", "name": "hello"}, {})[1]["message"] == "hi"
+assert store.handle({"action": "login", "email": "sam@test.com", "password": "wrong1"}, {})[0] == 401
+print("full-stack ok")
