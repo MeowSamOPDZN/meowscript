@@ -32,7 +32,7 @@ One word picks the whole look - colours, font, spacing, hero style:
 
 | write | you get |
 |---|---|
-| `template**modal**` | dark dev-tool look, green accent, grid background |
+| `template**modal**` | modal.com look: black, green marquee banner, pill buttons, dot-art |
 | `template**saas**` | clean light SaaS, indigo gradient |
 | `template**landing**` | dark glowing AI landing page |
 | `template**portfolio**` | minimal dark, big type, gold accent |
@@ -77,7 +77,9 @@ side in a grid automatically.
 |---|---|
 | `template**saas**` | pro look: modal, saas, landing, portfolio, shop, blog, restaurant, app |
 | `nav**Logo \| Home # \| Pricing #p \| Start #**` | sticky nav, last link is the button |
-| `banner**Sale live \| Shop \| #**` | colour strip on top |
+| `banner**Sale live \| Shop \| #**` | scrolling marquee strip on top |
+| `dotart**cube, layers, paw, blob**` | glowing green ascii dot-art grid (also circle, heart, star, wave) |
+| `hero**Building blocks\\nfor ~production AI~ \| Sub \| Go \| # \| More \| #**` | `~word~` = accent colour, `\\n` = new line |
 | `hero**Big \| Small \| Button \| # \| Second \| #**` | huge opening section |
 | `badge**New**` | small pill label |
 | `section**Title \| Subtitle**` | centred section heading |
@@ -108,7 +110,9 @@ side in a grid automatically.
 | `bold**Wow**` / `small**note**` / `quote**Be kind \| Sam**` | bold, small, quote |
 | `code**print(1)**` / `emoji**🚀**` | code box, huge emoji |
 | `list**a, b, c**` / `numbered**a, b, c**` | lists |
-| `button**Go \| #**` / `ghost**More \| #**` / `link**Site \| #**` | buttons, link |
+| `button**Go \| # \| white**` / `ghost**More \| # \| dark**` | pill buttons, white or dark |
+| `nav**◆ Brand \| Home # \| Start #**` | nav with a logo mark, hamburger on mobile |
+| `pill**yes**` | big pill buttons on any template |
 | `image**url \| alt**` / `video**youtube link**` | picture, video |
 | `theme**dark**` | light, dark, pink, blue, green, sunset |
 | `accent**#ff6600**` / `bg**#111**` / `color**white**` | your colours |
@@ -159,7 +163,7 @@ css**.my-hero .hero h1{letter-spacing:-3px}**
 
 With templates for the 90% and these knobs for the last 10%, a master
 can recreate almost any site 1:1 - see `examples/modal.meow`, a
-Modal.com-style site in 30 lines, live at
+modal.com homepage recreated in 30 lines - green marquee banner, logo nav, accent hero, white/dark pill buttons, glowing dot-art shapes, logo row, live at
 https://meowscript-two.vercel.app/modal.html
 
 Files end with `.meow`. Scroll animations, mobile menu, hover effects
