@@ -48,3 +48,19 @@ for (const k of ["row-flex", "col-flex", "my-hero", "letter-spacing", "repeat(3,
   assert.ok(fine.html.includes(k), k);
 assert.ok(!compile("css**</style><script>x</script>**").html.includes("<script>x"));
 console.log("fine control ok");
+
+// modal.com homepage pieces
+const modalish = compile([
+  "template**modal**",
+  "banner**Model APIs are live | Learn more | #**",
+  "nav**\u25c6 Modal | Product # | Get started #**",
+  "hero**Building blocks\\nfor ~production AI~ | Cloud infra | Get started | # | Contact us | #**",
+  "dotart**cube, layers, paw, blob**",
+  "logos**Linear, LEGORA, DOORDASH**",
+  "button**Go | # | white**", "ghost**More | # | dark**"
+].join("\n"));
+assert.deepStrictEqual(modalish.warnings, []);
+for (const k of ["banner-track","logo-mark","dotart-grid","accent","btn white","btn dark","production AI"])
+  assert.ok(modalish.html.includes(k), k);
+assert.ok(compile("dotart**nope**").warnings.length === 1);
+console.log("modal homepage ok");
