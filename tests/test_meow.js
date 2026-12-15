@@ -32,3 +32,19 @@ assert.ok(compile("nope**x**").warnings.length === 1);
 assert.ok(compile("template**nope**").warnings.length === 1);
 
 console.log("all js tests pass");
+
+// fine control for masters
+const fine = compile([
+  "template**saas**", "gap**30**", "columns**3**", "anim**zoom**", "hover**glow**",
+  "gradient**#111111, #333333**", "css**.hero h1{letter-spacing:-3px}**",
+  "class**my-hero**", "id**top**", "hero**Hi | Yo | Go | #**",
+  "row****", "col****", "heading**Left**", "end****",
+  "col****", "card**A | b**", "end****", "end****",
+  "box****", "text**boxed**", "end****",
+  "grid**2**", "card**x | y**", "end****"
+].join("\n"));
+assert.deepStrictEqual(fine.warnings, []);
+for (const k of ["row-flex", "col-flex", "my-hero", "letter-spacing", "repeat(3,1fr)", "box"])
+  assert.ok(fine.html.includes(k), k);
+assert.ok(!compile("css**</style><script>x</script>**").html.includes("<script>x"));
+console.log("fine control ok");
