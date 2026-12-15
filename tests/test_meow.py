@@ -39,3 +39,18 @@ for k in ["row-flex", "col-flex", "letter-spacing", "repeat(3,1fr)", "__KNOB", "
     assert (k in fine) == (not k.startswith("__")), k
 assert "<script>x" not in compile("css**</style><script>x</script>**")[0]
 print("fine control ok")
+
+modalish, warnings = compile("\n".join([
+    "template**modal**",
+    "banner**Model APIs are live | Learn more | #**",
+    "nav**\u25c6 Modal | Product # | Get started #**",
+    "hero**Building blocks\\nfor ~production AI~ | Cloud infra | Get started | # | Contact us | #**",
+    "dotart**cube, layers, paw, blob**",
+    "logos**Linear, LEGORA, DOORDASH**",
+    "button**Go | # | white**", "ghost**More | # | dark**",
+]))
+assert warnings == [], warnings
+for k in ["banner-track", "logo-mark", "dotart-grid", "accent", "btn white", "btn dark"]:
+    assert k in modalish, k
+assert len(compile("dotart**nope**")[1]) == 1
+print("modal homepage ok")
