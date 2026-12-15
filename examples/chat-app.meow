@@ -1,0 +1,12 @@
+title**MeowChat**
+desc**Realtime chat with accounts**
+template**social**
+nav**MeowChat | Chat # | Login #**
+hero**Chat with your people | Realtime rooms, accounts, zero setup. | Start chatting | #**
+auth**email**
+profile**yes**
+chat**general | General room**
+chat**study | Study room**
+likes**yes**
+live**visitors**
+footer**MeowChat | talk fast**
