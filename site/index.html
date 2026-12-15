@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeowScript - pro websites, easy words</title>
+<meta name="description" content="MeowScript makes professional websites with easy lines like template**saas** and hero**Hello**. Templates, pricing, FAQ, modals, forms - learn in one hour.">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#12101a; color:#f5f1ff; }
+  header { padding:38px 22px 8px; max-width:1240px; margin:0 auto; }
+  h1 { font-size:clamp(38px,6vw,68px); margin:0; line-height:1; letter-spacing:-.02em; }
+  h1 span { background:linear-gradient(90deg,#ff8fab,#a78bfa); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tag { font-size:20px; opacity:.88; max-width:720px; line-height:1.55; }
+  code { background:#2a2438; padding:2px 8px; border-radius:7px; color:#ffd6e7; }
+  .bar { max-width:1240px; margin:18px auto 0; padding:0 22px; display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+  .bar .lbl { font-weight:800; opacity:.75; margin-right:2px; }
+  button, select { background:#241f33; color:#f5f1ff; border:1px solid #453b5e; border-radius:999px;
+           padding:10px 17px; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+  button:hover { background:#332a4d; }
+  button.hot { background:linear-gradient(90deg,#e64980,#9775fa); border:0; color:#fff; }
+  .play { max-width:1240px; margin:16px auto; padding:0 22px; display:grid; grid-template-columns:1fr 1.15fr; gap:16px; }
+  textarea { width:100%; height:600px; background:#0d0a14; color:#ffe3ef; border:1px solid #453b5e;
+             border-radius:18px; padding:18px; font:15px/1.65 ui-monospace, monospace; resize:vertical; }
+  iframe { width:100%; height:600px; border:1px solid #453b5e; border-radius:18px; background:#fff; }
+  .warn { max-width:1240px; margin:0 auto; padding:0 22px; color:#ffb3c6; min-height:22px; }
+  section { max-width:1240px; margin:0 auto; padding:26px 22px 60px; }
+  h2 { font-size:32px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .card { background:#1e1a2e; border:1px solid #332a47; border-radius:18px; padding:18px; }
+  .card p { opacity:.85; line-height:1.5; margin:8px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:15.5px; }
+  td { padding:11px 10px; border-bottom:1px solid #2b2340; vertical-align:top; }
+  td:first-child { min-width:300px; }
+  footer { text-align:center; padding:26px; opacity:.7; }
+  @media (max-width:860px) { .play { grid-template-columns:1fr; } textarea, iframe { height:420px; } td:first-child { min-width:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meow<span>Script</span></h1>
+  <p class="tag">Professional websites, easy words. Pick a template like
+  <code>template**modal**</code>, add a <code>hero**</code>, <code>price**</code> and
+  <code>faq**</code> - a React-level site in 10 minutes of code. No brackets, no closing tags.</p>
+</header>
+
+<div class="bar"><span class="lbl">Templates:</span>
+  <button data-example="modal">Modal style</button>
+  <button data-example="saas">SaaS</button>
+  <button data-example="landing">Landing</button>
+  <button data-example="portfolio">Portfolio</button>
+  <button data-example="shop">Shop</button>
+  <button data-example="blog">Blog</button>
+  <button data-example="restaurant">Restaurant</button>
+  <button data-example="app">App</button>
+  <button data-example="hello">Hello World</button>
+</div>
+<div class="bar">
+  <select id="insert"><option value="">+ Add a component...</option>
+    <option value="Nav bar">+ Nav bar</option>
+    <option value="Hero">+ Hero</option>
+    <option value="Features x3">+ Features x3</option>
+    <option value="Pricing x3">+ Pricing x3</option>
+    <option value="FAQ x3">+ FAQ x3</option>
+    <option value="Reviews x3">+ Reviews x3</option>
+    <option value="Stats">+ Stats</option>
+    <option value="Modal popup">+ Modal popup</option>
+    <option value="Form">+ Form</option>
+    <option value="Newsletter">+ Newsletter</option>
+    <option value="Products x3">+ Products x3</option>
+    <option value="Gallery">+ Gallery</option>
+    <option value="Tabs">+ Tabs</option>
+    <option value="CTA box">+ CTA box</option>
+    <option value="Footer">+ Footer</option>
+    <option value="Countdown">+ Countdown</option>
+  </select>
+  <button id="download" class="hot">Download my page</button>
+  <button id="copy">Copy HTML</button>
+  <button id="copycode">Copy MeowScript</button>
+</div>
+
+<div class="play">
+  <textarea id="code" spellcheck="false"></textarea>
+  <iframe id="preview" title="preview"></iframe>
+</div>
+<p class="warn" id="warn"></p>
+
+<section>
+  <h2>How it works</h2>
+  <div class="grid">
+    <div class="card"><code>template**saas**</code><p>One word = a full pro look. Try modal, landing, portfolio, shop, blog, restaurant, app.</p></div>
+    <div class="card"><code>hero**Big | Small | Go | #**</code><p>Parts split with a line |. Heading, text, button, link.</p></div>
+    <div class="card"><code>feature**⚡ Fast | Blink**</code><p>Repeat a line and they sit side by side in a grid, automatically.</p></div>
+    <div class="card"><code>modal**Open | Hi | Text**</code><p>Real popups, tabs, forms, countdowns and search - all built in, no JavaScript to write.</p></div>
+  </div>
+
+  <h2>Every word in the language</h2>
+  <p>That is the full list. There is nothing else to learn.</p>
+  <table id="docs"></table>
+
+  <h2>Use it on your computer</h2>
+  <p><code>pip install meowscript</code> then <code>meow page.meow</code> makes <code>page.html</code></p>
+  <p>Python: <code>from meowscript import compile</code> · JavaScript: <code>const { compile } = require("./meow.js")</code></p>
+  <p><a href="https://github.com/MeowSamOPDZN/meowscript" style="color:#ff8fab">GitHub</a> ·
+     <a href="https://pypi.org/project/meowscript/" style="color:#ff8fab">PyPI</a></p>
+</section>
+<footer>MeowScript by MeowSamOPDZN Studio</footer>
+
+<script src="meow.js"></script>
+<script>
+const examples = {"modal": "title**Compute Cloud**\ndesc**Run code anywhere, pay only for seconds**\ntemplate**modal**\nbanner**New GPUs are live | See them | #**\nnav**Compute | Product #product | Pricing #pricing | Docs # | Start free #**\nbadge**Serverless GPUs**\nhero**Run any code in the cloud | No servers to manage. Write code, we run it, you pay for seconds. | Start building | # | Read docs | #**\nlogos**Acme, Globex, Initech, Umbrella**\nsection**Why teams switch | Built for heavy jobs**\nfeature**\u26a1 Fast starts | Containers boot in under a second**\nfeature**\ud83d\udda5\ufe0f Big GPUs | H100s when you need them**\nfeature**\ud83d\udcb8 Pay per second | Idle time is free**\nstat**99.99% | Uptime**\nstat**40k+ | Developers**\nstat**12 | Regions**\nsection**Pricing | Simple and honest**\nprice**Starter | $0 | 5 hours free, Community support | Start | #**\nprice**Pro \u2b50 | $20/mo | Unlimited jobs, Priority GPUs, Team seats | Go Pro | #**\nprice**Enterprise | Custom | SSO, Dedicated support, SLA | Talk to us | #**\nfaq**Do I manage servers? | No, we handle everything**\nfaq**Can I cancel anytime? | Yes, one click**\ncta**Ship your first job today | Free to start, no card needed | Start free | #**\nfooter**Compute | Run code anywhere | Product # | Pricing #pricing | Docs #**\n", "saas": "title**Flowboard**\ndesc**Plan projects without the mess**\ntemplate**saas**\nnav**Flowboard | Features #features | Pricing #pricing | FAQ #faq | Try free #**\nbadge**Loved by 10,000 teams**\nhero**Projects, finally simple | Boards, docs and goals in one calm place. | Start free | # | Watch demo | #**\nlogos**Notion-ish, Linear-ish, Figma-ish, Slack-ish**\nsection**Everything in one place | Stop jumping between apps**\nfeature**\ud83d\udccb Boards | Drag, drop, done**\nfeature**\ud83d\udcc4 Docs | Notes next to tasks**\nfeature**\ud83c\udfaf Goals | See progress live**\nfeature**\ud83d\udd14 Smart alerts | Only what matters**\nstat**10k+ | Teams**\nstat**4.9/5 | Rating**\nstat**30% | Faster shipping**\nsection**Pricing | Start free, grow later**\nprice**Free | \u20b90 | 3 boards, 5 members | Start | #**\nprice**Pro \u2b50 | \u20b9499/mo | Unlimited boards, Guests, Automations | Go Pro | #**\nprice**Business | \u20b91,499/mo | SSO, Admin tools, Priority support | Contact | #**\nreview**We deleted four apps after switching | Priya | Ops lead**\nreview**Clean, fast, no training needed | Arjun | Founder**\nreview**Our standups got half as long | Meera | PM**\nfaq**Is there a free plan? | Yes, forever free for small teams**\nfaq**Can I import my data? | Yes, one click from CSV**\ncta**Try Flowboard free | No card, set up in 2 minutes | Start now | #**\nfooter**Flowboard | Calm project planning | Features #features | Pricing #pricing**\n", "landing": "title**Nova AI**\ndesc**Your pocket AI studio**\ntemplate**landing**\nnav**Nova | Features # | Pricing # | Get the app #**\nbadge**\u2728 Nova 2 is here**\nhero**Create anything with AI | Images, videos and music from one prompt. | Create free | # | See examples | #**\nsection**Made for creators**\nfeature**\ud83c\udfa8 Images | Poster-quality art**\nfeature**\ud83c\udfac Video | Clips in seconds**\nfeature**\ud83c\udfb5 Music | Songs from words**\nstat**2M+ | Creators**\nstat**50M | Creations**\nstat**4.8 | App rating**\ngallery**https://picsum.photos/seed/nova1/600/400 | Sunset city**\ngallery**https://picsum.photos/seed/nova2/600/400 | Robot friend**\ngallery**https://picsum.photos/seed/nova3/600/400 | Dream forest**\ncountdown**2027-01-01**\ncta**Your first creation is free | Join 2 million creators | Start creating | #**\nfooter**Nova AI | Create anything | Features # | Pricing #**\n", "portfolio": "title**Sam - Builder**\ndesc**I build AI products and websites**\ntemplate**portfolio**\nnav**Sam. | Work #work | Skills #skills | Contact #contact | Hire me #contact**\nbadge**Open to projects**\nhero**I build things people use | AI products, browsers and tiny languages. Based in India, shipping worldwide. | See my work | #work | Say hello | #contact**\nsection**Selected work**\ncard**\ud83e\udd16 MNAI | An AI chat home used every day | Visit | https://mnaii.vercel.app**\ncard**\ud83c\udf10 Qibroo | A light pastel browser | Soon | #**\ncard**\u270f\ufe0f MeowScript | A language anyone can learn in an hour | Try it | https://meowscript-two.vercel.app**\ncard**\ud83d\udce6 .maio | A model file format, like .gguf but ours | Get it | https://pypi.org/project/maioai**\nsection**Skills**\nprogress**Product building | 92**\nprogress**AI models | 85**\nprogress**Web design | 88**\nstat**20+ | Products shipped**\nstat**4 | Team members**\nstat**1 | Language invented**\nquote**Small steps every day | Sam**\nform**Work with me | Name, Email, Message | Send**\nsocials**GitHub https://github.com, X https://x.com**\nfooter**Sam | Builder of small sharp things | Work #work | Contact #contact**\n", "shop": "title**Meow Store**\ndesc**Cute stickers and tees**\ntemplate**shop**\nbanner**Free shipping over \u20b9499 | Shop now | #shop**\nnav**Meow Store | Shop #shop | About # | Cart #**\nhero**Cute things, small prices | Stickers, tees and plushies made with love. | Shop now | #shop**\nsearch**Search products...**\nsection**Best sellers**\nproduct**Cat sticker pack | \u20b9199 | https://picsum.photos/seed/cat/500/400 | #**\nproduct**Rocket tee | \u20b9699 | https://picsum.photos/seed/rocket/500/400 | #**\nproduct**Rainbow plush | \u20b9899 | https://picsum.photos/seed/rainbow/500/400 | #**\nproduct**Space mug | \u20b9399 | https://picsum.photos/seed/mug/500/400 | #**\nreview**Quality is amazing for the price | Ananya | Verified buyer**\nreview**My daughter loves the stickers | Rohit | Verified buyer**\nfaq**Delivery time? | 3 to 5 days across India**\nfaq**Returns? | Easy 7-day returns**\nnewsletter**Get 10% off | One fun email a week, no spam | Join**\nfooter**Meow Store | Cute things, small prices | Shop #shop | Help #**\n", "blog": "title**The Slow Web**\ndesc**Notes on building calm software**\ntemplate**blog**\nnav**The Slow Web | Essays # | About # | Subscribe #**\nbadge**Weekly essay**\nheading**Software should feel calm**\nsmall**By Sam \u00b7 5 min read**\ntext**Most apps shout. Badges, popups, red dots everywhere. This essay is about building the opposite: tools that wait quietly until you need them.**\nquote**Calm is a feature | Every good designer**\nsub**Start with less**\ntext**Every button you remove is a decision your user does not have to make. Fewer choices, faster people.**\nlist**One main action per screen, Words a kid understands, No popups, ever**\nsub**Speed is kindness**\ntext**A page that loads in a blink respects your time. A page that loads slowly steals it, one second at a time.**\ntab**Short version | Less stuff, faster pages, calm users**\ntab**Long version | Audit every screen, delete half the buttons, then measure again**\nnewsletter**One essay a week | Read by 4,000 calm builders | Subscribe**\nfooter**The Slow Web | Calm software notes | Essays # | About #**\n", "restaurant": "title**Bella Italia**\ndesc**Wood-fired pizza in Basti**\ntemplate**restaurant**\nnav**Bella Italia | Menu #menu | Reviews # | Book a table #book**\nbadge**Wood-fired since 2015**\nhero**Pizza like in Naples | Slow dough, hot fire, fresh basil. | Book a table | #book | See menu | #menu**\nsection**Our menu | Made fresh every day**\ncard**\ud83c\udf55 Margherita | Tomato, mozzarella, basil - \u20b9349**\ncard**\ud83c\udf55 Diavola | Spicy salami, honey - \u20b9549**\ncard**\ud83c\udf5d Alfredo Pasta | Creamy white sauce - \u20b9399**\ncard**\ud83e\udd57 Caesar Salad | Crisp, garlicky - \u20b9249**\nstat**4.9 | Google rating**\nstat**25k+ | Pizzas served**\nstat**10 | Years**\nreview**Best pizza outside Italy, no contest | Foodie Raj**\nreview**Booked for family dinner, kids loved it | Sunita**\nform**Book a table | Name, Phone, Message | Reserve**\nfooter**Bella Italia | Wood-fired pizza | Menu #menu | Book #book**\n", "app": "title**FitTrack**\ndesc**Your pocket coach**\ntemplate**app**\nnav**FitTrack | Features # | Pricing # | Download #**\nbadge**#1 fitness app**\nhero**Get fit, stay fit | Plans, tracking and a coach in your pocket. | Download free | # | See plans | #**\nfeature**\ud83c\udfc3 Smart plans | Built for your level**\nfeature**\u231a Watch sync | Every device works**\nfeature**\ud83e\udd57 Meal ideas | Simple Indian meals**\nprogress**Your weekly goal | 72**\nstat**500k+ | Downloads**\nstat**4.8 | Rating**\nstat**120 | Workouts**\nprice**Free | \u20b90 | Basic tracking, 20 workouts | Download | #**\nprice**Premium \u2b50 | \u20b9299/mo | Coach, Meal plans, All workouts | Go Premium | #**\nmodal**See Premium perks | Premium | Coach chat, meal plans and offline mode | Try free | #**\ncta**Start today, feel it tomorrow | Free download, no card | Get the app | #**\nfooter**FitTrack | Your pocket coach | Features # | Pricing #**\n", "hello": "title**Hello World!**\ntheme**pink**\ncenter**yes**\nemoji**\ud83d\udc31**\nheading**Hello World!**\ntext**I made this page with MeowScript. It took one minute.**\nbutton**Click me | https://example.com**\nsmall**made by me**\n"};
+const snippets = {"Nav bar": "nav**MyBrand | Home # | Features # | Pricing # | Start #**", "Hero": "hero**Big heading here | One line about it | Start free | # | Learn more | #**", "Features x3": "feature**\u26a1 Fast | Loads in a blink**\nfeature**\ud83d\udd12 Safe | Your data stays yours**\nfeature**\ud83c\udfa8 Pretty | Pro look by default**", "Pricing x3": "price**Free | \u20b90 | Basic, Support | Start | #**\nprice**Pro \u2b50 | \u20b9499/mo | Everything, Priority | Go Pro | #**\nprice**Team | \u20b91499/mo | Seats, Admin | Talk | #**", "FAQ x3": "faq**Is it free? | Yes, start free**\nfaq**Can I cancel? | Anytime**\nfaq**Need help? | We reply fast**", "Reviews x3": "review**Best thing ever | Sam | Founder**\nreview**Saved my week | Priya | Designer**\nreview**So easy | Arjun | Student**", "Stats": "stat**10k+ | Users**\nstat**99% | Happy**\nstat**4.9 | Rating**", "Modal popup": "modal**Open popup | Hello! | This is a modal window | Close**", "Form": "form**Contact us | Name, Email, Message | Send**", "Newsletter": "newsletter**Join us | One email a week | Join**", "Products x3": "product**Cool Shoes | \u20b9999 | https://picsum.photos/seed/shoe/500/400 | #**\nproduct**Nice Hat | \u20b9499 | https://picsum.photos/seed/hat/500/400 | #**\nproduct**Fun Mug | \u20b9299 | https://picsum.photos/seed/mug2/500/400 | #**", "Gallery": "gallery**https://picsum.photos/seed/a1/600/400 | First**\ngallery**https://picsum.photos/seed/a2/600/400 | Second**\ngallery**https://picsum.photos/seed/a3/600/400 | Third**", "Tabs": "tab**One | Text for the first tab**\ntab**Two | Text for the second tab**", "CTA box": "cta**Ready to start? | Join today, free | Start now | #**", "Footer": "footer**MyBrand | Made with love | Home # | Pricing #**", "Countdown": "countdown**2027-01-01**"};
+const docs = [["template**saas**", "Pick a pro look: modal, saas, landing, portfolio, shop, blog, restaurant, app"], ["nav**Logo | Home # | Pricing #pricing | Start #**", "Sticky top bar. Last link becomes the button"], ["banner**Sale is live | Shop | #**", "Colour strip at the very top"], ["hero**Big words | Small words | Button | # | Second | #**", "Huge opening section"], ["badge**New**", "Small pill label"], ["section**Title | Subtitle**", "Section heading in the middle"], ["feature**\u26a1 Fast | Why it is fast**", "Feature card. Repeat lines = grid"], ["card**Title | Text | Link | #**", "Normal card. Repeat = grid"], ["price**Pro \u2b50 | \u20b9499/mo | All, Support | Buy | #**", "Pricing card. \u2b50 = most popular"], ["stat**10k+ | Users**", "Big number. Repeat = row"], ["review**Best ever | Sam | Founder**", "5-star review card"], ["product**Shoes | \u20b9999 | image-url | #**", "Shop product with Buy button"], ["team**Sam | Founder | \ud83d\ude0a**", "Person card, emoji or photo url"], ["step**Sign up | Takes a minute**", "Numbered step card"], ["faq**Question? | Answer**", "Tap-to-open question"], ["tab**One | Text for tab one**", "Tabs. Repeat for more tabs"], ["gallery**image-url | Caption**", "Photo grid"], ["logos**Google, Meta, NASA**", "Trusted-by logo row"], ["cta**Ready? | Join today | Start | #**", "Big gradient call box"], ["form**Contact | Name, Email, Message | Send**", "Working-looking form with thanks message"], ["newsletter**Join us | Weekly email | Join**", "Email signup box"], ["modal**Open | Title | Text | Button | #**", "Popup window (popup** works too)"], ["table**Plan, Price; Free, 0; Pro, 499**", "Table, ; starts a new row"], ["progress**Speed | 92**", "Progress bar"], ["countdown**2027-01-01**", "Live countdown timer"], ["search**Search...**", "Search box that filters cards"], ["socials**GitHub https://github.com**", "Social link pills"], ["footer**Brand | Tagline | Home #**", "Footer with links"], ["title**My Page**", "Browser tab name"], ["desc**About my site**", "Google / share description"], ["heading**Hi** / sub**About** / text**Hello**", "Headings and paragraph, *word* is italic"], ["bold**Wow** / small**note** / quote**Be kind | Sam**", "Bold, small, quote"], ["code**print(1)** / emoji**\ud83d\ude80**", "Code box, huge emoji"], ["list**a, b, c** / numbered**a, b, c**", "Bullet and number lists"], ["button**Go | #** / ghost**More | #** / link**Site | #**", "Buttons and links"], ["image**url | alt** / video**youtube link**", "Picture and video"], ["theme**dark**", "light, dark, pink, blue, green, sunset"], ["accent**#ff6600** / bg**#111** / color**white**", "Your own colours"], ["font**poppins**", "inter, poppins, space, serif, round"], ["center**yes** / darkmode**yes**", "Centre everything, dark toggle"], ["line**** / space**big** / // note", "Line, empty space, comment"]];
+const codeEl = document.getElementById("code");
+const preview = document.getElementById("preview");
+const warn = document.getElementById("warn");
+let lastHtml = "";
+function run() {
+  const out = compile(codeEl.value);
+  lastHtml = out.html;
+  preview.srcdoc = out.html;
+  warn.textContent = out.warnings.length ? out.warnings.join("  ") : "";
+}
+codeEl.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(btn => {
+  btn.addEventListener("click", () => { codeEl.value = examples[btn.dataset.example]; run(); });
+});
+document.getElementById("insert").addEventListener("change", (e) => {
+  if (!e.target.value) return;
+  const at = codeEl.selectionStart || codeEl.value.length;
+  const before = codeEl.value.slice(0, at);
+  const sep = before && !before.endsWith("\n") ? "\n" : "";
+  codeEl.value = before + sep + snippets[e.target.value] + "\n" + codeEl.value.slice(at);
+  e.target.value = "";
+  run(); codeEl.focus();
+});
+document.getElementById("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastHtml], { type: "text/html" }));
+  a.download = "my-page.html"; a.click();
+});
+async function copyText(text, btn) {
+  await navigator.clipboard.writeText(text);
+  const old = btn.textContent; btn.textContent = "Copied";
+  setTimeout(() => btn.textContent = old, 1500);
+}
+document.getElementById("copy").addEventListener("click", (e) => copyText(lastHtml, e.target));
+document.getElementById("copycode").addEventListener("click", (e) => copyText(codeEl.value, e.target));
+document.getElementById("docs").innerHTML = docs
+  .map(d => "<tr><td><code>" + d[0].replace(/</g, "&lt;") + "</code></td><td>" + d[1] + "</td></tr>").join("");
+codeEl.value = examples.modal;
+run();
+</script>
+</body>
+</html>
