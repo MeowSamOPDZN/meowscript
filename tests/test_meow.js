@@ -64,3 +64,28 @@ for (const k of ["banner-track","logo-mark","dotart-grid","accent","btn white","
   assert.ok(modalish.html.includes(k), k);
 assert.ok(compile("dotart**nope**").warnings.length === 1);
 console.log("modal homepage ok");
+
+// full-stack: one line each, backend included
+const { buildApp } = require("../meow.js");
+const appSrc = [
+  "title**Mega**", "template**social**", "auth**email**", "profile**yes**",
+  "posts**yes**", "chat**general | Live**", "product**Tee | 699**", "cart**yes**",
+  "poll**Best? | A, B**", "upload**yes**", "todo**yes**", "booking**Book**",
+  "api**hello | Hi there**", "likes**yes**", "live**visitors**", "admin**yes**",
+  "crud**notes | title, text**", "database**things**", "comments**yes**",
+  "bot**Hi | price: free**", "map**Basti**", "pay**499 | Pro**", "livesearch**posts**"
+].join("\n");
+const appOut = compile(appSrc);
+assert.deepStrictEqual(appOut.warnings, []);
+assert.strictEqual(appOut.spec.backend, true);
+for (const k of ["data-meow-auth", "data-meow-chat", "data-meow-cart", "data-meow-poll",
+                 "data-meow-upload", "data-meow-admin", "data-add-cart", "Meow ="])
+  assert.ok(appOut.html.includes(k), k);
+const built = buildApp(appSrc);
+assert.ok(built.files["api/meow.js"].includes("scryptSync"));
+assert.ok(built.files["api/meow.js"].includes('"posts"'));
+assert.ok(!compile("heading**hi**").html.includes("Meow ="));
+for (const t of ["social", "dashboard", "school", "hotel", "music", "news", "gym",
+                 "travel", "forum", "video", "clinic", "realestate", "jobs", "game"])
+  assert.deepStrictEqual(compile("template**" + t + "**\nheading**x**").warnings, [], t);
+console.log("full-stack ok");
