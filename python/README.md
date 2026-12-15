@@ -49,8 +49,9 @@ footer**MeowApp | one line each**
 13 lines. That is a working app: signup/login with hashed passwords,
 a post feed saved in a database, a realtime chat room, a shop with
 cart and checkout orders, photo uploads, voting, and an admin
-dashboard. Live demo: https://meowscript-app.vercel.app
-(source in `examples/mega-app.meow`, 23 lines with everything).
+dashboard. Try it in the playground (Mega app button):
+https://meowscript-two.vercel.app - source in `examples/mega-app.meow`
+(23 lines with everything), ready-to-deploy folder in `demo/`.
 
 | write | you get |
 |---|---|
