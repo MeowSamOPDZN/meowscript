@@ -126,7 +126,7 @@ function compile(source) {
     else if (word === "bold") body.push(`<p class="reveal"><strong>${pretty(text)}</strong></p>`);
     else if (word === "small") body.push(`<p class="small">${pretty(text)}</p>`);
     else if (word === "quote") body.push(`<blockquote class="reveal">${pretty(parts[0])}${parts[1] ? `<cite>— ${pretty(parts[1])}</cite>` : ""}</blockquote>`);
-    else if (word === "code") body.push(`<pre class="reveal">${esc(text)}</pre>`);
+    else if (word === "code") body.push(`<pre class="reveal">${esc(text.replace(/\\n/g, "\n"))}</pre>`);
     else if (word === "emoji") body.push(`<div class="big">${esc(text)}</div>`);
     else if (word === "list") body.push(`<ul class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ul>`);
     else if (word === "numbered") body.push(`<ol class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ol>`);
