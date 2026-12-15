@@ -73,19 +73,19 @@ function inShape(shape, x, y) {
   if (shape === "wave") return Math.abs(y - .38 * Math.sin(3 * x)) < .2;
   return null;
 }
-function dotArt(shape) {
+function dotArt(shape, label) {
   const chars = ["\u2022", "*", "\u2726", "\u25cb", "Y"];
   let out = "";
-  for (let gy = 0; gy < 28; gy++) for (let gx = 0; gx < 28; gx++) {
-    const x = (gx - 13.5) / 13.5, y = (gy - 13.5) / 13.5;
+  for (let gy = 0; gy < 22; gy++) for (let gx = 0; gx < 22; gx++) {
+    const x = (gx - 10.5) / 10.5, y = (gy - 10.5) / 10.5;
     const inside = inShape(shape, x, y);
     if (inside === null) return null;
     const h = (gx * 73 + gy * 149 + shape.length * 31) % 97;
     if (!inside || h % 17 === 0) continue;
-    const px = (12 + gx * 6.5).toFixed(1), py = (16 + gy * 6.5).toFixed(1);
+    const px = (14 + gx * 8).toFixed(0), py = (18 + gy * 8).toFixed(0);
     out += `<text x="${px}" y="${py}" opacity="${(.45 + (h % 55) / 100).toFixed(2)}">${chars[h % 5]}</text>`;
   }
-  return `<figure class="dotart"><svg viewBox="0 0 200 200" role="img" aria-label="${shape} dot art">${out}</svg></figure>`;
+  return `<figure class="dotart"><svg viewBox="0 0 200 200" role="img" aria-label="${shape} dot art">${out}</svg>${label ? `<figcaption>${esc(label)}</figcaption>` : ""}</figure>`;
 }
 
 function safeUrl(u) {
@@ -113,10 +113,10 @@ function compile(source) {
   const body = [];
   let group = null; // lines that sit side by side, like feature cards
 
-  const grouped = ["card", "feature", "price", "stat", "review", "product", "team", "step", "tab", "faq", "gallery", "logos"];
+  const grouped = ["card", "feature", "price", "stat", "review", "product", "team", "step", "tab", "faq", "gallery", "logos", "update"];
   function flush() {
     if (!group) return;
-    const cls = { card: "grid", feature: "grid", price: "grid pricing", stat: "stats", review: "grid", product: "grid shop-grid", team: "grid", step: "grid steps", tab: "tabs", faq: "faq", gallery: "gallery", logos: "logos" }[group.kind];
+    const cls = { card: "grid", feature: "grid", price: "grid pricing", stat: "stats", review: "grid", product: "grid shop-grid", team: "grid", step: "grid steps", tab: "tabs", faq: "faq", gallery: "gallery", logos: "logos", update: "grid" }[group.kind];
     if (group.kind === "tab") {
       const heads = group.items.map((it, i) => `<button class="tab-btn${i === 0 ? " on" : ""}" data-tab="${i}">${pretty(it[0])}</button>`).join("");
       const panes = group.items.map((it, i) => `<div class="tab-pane${i === 0 ? " on" : ""}"><p>${pretty(it[1] || "")}</p></div>`).join("");
@@ -189,7 +189,7 @@ function compile(source) {
     else if (word === "box") { stack.push("box"); push(`<div class="box">`); }
     else if (word === "grid") { stack.push("grid"); push(`<div class="grid" style="grid-template-columns:repeat(${Math.max(1, Math.min(6, parseInt(text) || 3))},1fr)">`); }
     else if (word === "end") {
-      if (stack.length) { stack.pop(); body.push("</div>"); }
+      if (stack.length) { body.push(stack.pop() === "light" ? "</section>" : "</div>"); }
       else warnings.push("end** with nothing open");
     }
     else if (word === "nav") {
@@ -206,8 +206,8 @@ function compile(source) {
       push(`<div class="banner"><div class="banner-track"><span>${inner}</span><span aria-hidden="true">${inner}</span></div></div>`);
     }
     else if (word === "dotart" || word === "asciiart" || word === "art") {
-      const shapes = parts[0].split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-      const arts = shapes.map(dotArt);
+      const shapes = parts[0].split(",").map(s => s.trim()).filter(Boolean);
+      const arts = shapes.map(s => { const b = s.split(":"); return dotArt(b[0].trim().toLowerCase(), (b[1] || "").trim()); });
       if (!shapes.length || arts.includes(null)) warnings.push("unknown shape in: " + text + " (try cube, layers, paw, blob, circle, heart, star, wave)");
       else push(`<div class="dotart-grid${arts.length === 1 ? " one" : ""} reveal">${arts.join("")}</div>${parts[1] ? `<p class="small dotart-cap">${pretty(parts[1])}</p>` : ""}`);
     }
@@ -260,6 +260,23 @@ function compile(source) {
     else if (word === "gallery") addGroup("gallery", `<figure><img src="${safeUrl(parts[0])}" alt="${esc(parts[1] || "")}" loading="lazy">${parts[1] ? `<figcaption>${pretty(parts[1])}</figcaption>` : ""}</figure>`);
     else if (word === "logos") addGroup("logos", text.split(",").map(n => `<span>${pretty(n.trim())}</span>`).join(""));
 
+    else if (word === "label" || word === "kicker") push(`<div class="label reveal">${pretty(text)}</div>`);
+    else if (word === "band") push(`<div class="band-head reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}</div>`);
+    else if (word === "chips") push(`<div class="chips reveal">${text.split(",").map(c => `<span>${pretty(c.trim())}</span>`).join("")}</div>`);
+    else if (word === "terminal") push(`<div class="terminal reveal"><div class="term-head"><i></i><i></i><i></i><span>${pretty(parts[0] || "terminal")}</span></div><pre>${esc((parts[1] || "").replace(/\\n/g, "\n"))}</pre></div>`);
+    else if (word === "dash" || word === "dashboard") push(`<div class="dash reveal">${text.split(",").map(c => { const b = c.trim().split(/\s+/); const v = b.pop(); return `<div><strong>${pretty(v)}</strong><span>${pretty(b.join(" "))}</span></div>`; }).join("")}</div>`);
+    else if (word === "light" || word === "lightband") { stack.push("light"); push(`<section class="lightband">`); }
+    else if (word === "numrow") push(`<div class="numrow reveal"><b>${pretty(parts[0])}</b><h3>${pretty(parts[1] || "")}</h3><p>${pretty(parts[2] || "")}</p></div>`);
+    else if (word === "update") addGroup("update", `<div class="card update-card"><div class="wave"></div><div class="in"><p class="small">${pretty(parts[0])}</p><h3>${pretty(parts[1] || "")}</h3><p>${pretty(parts[2] || "")}</p></div></div>`);
+    else if (word === "bigcta") push(`<section class="bigcta reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}<div class="hero-btns" style="justify-content:center">${parts[2] ? `<a class="btn white" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}${parts[4] ? `<a class="btn dark" href="${safeUrl(parts[5])}">${pretty(parts[4])}</a>` : ""}</div></section>`);
+    else if (word === "footcols") {
+      const cols = text.split(";").map(c => c.trim()).filter(Boolean).map(c => {
+        const bits = c.split(":"); const head = bits[0].trim();
+        const links = (bits[1] || "").split(",").map(l => { const b = l.trim().split(/\s+/); const u = b.length > 1 ? b.pop() : "#"; return `<a href="${safeUrl(u)}">${pretty(b.join(" ") || u)}</a>`; }).join("");
+        return `<div><h4>${pretty(head)}</h4>${links}</div>`;
+      }).join("");
+      push(`<div class="footcols reveal">${cols}</div>`);
+    }
     else if (word === "cta") push(`<section class="cta reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}${parts[2] ? `<a class="btn light" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}</section>`);
     else if (word === "form") {
       const fields = (parts[1] || "Name, Email, Message").split(",").map(f => f.trim()).filter(Boolean);
@@ -301,7 +318,7 @@ function compile(source) {
     else warnings.push("unknown word: " + word);
   }
   flush();
-  while (stack.length) { stack.pop(); body.push("</div>"); }
+  while (stack.length) body.push(stack.pop() === "light" ? "</section>" : "</div>");
 
   const pageBg = bg || theme.bg, pageFg = fg || theme.fg;
   const acc = accent || theme.accent, acc2 = theme.accent2 || acc;
@@ -348,7 +365,7 @@ function compile(source) {
   .dotart-grid.one{grid-template-columns:1fr;max-width:430px}
   .dotart{margin:0;text-align:center;color:${acc}}
   .dotart svg{width:100%;max-width:360px;height:auto;filter:drop-shadow(0 0 9px ${acc}88);animation:dotglow 3.2s ease-in-out infinite alternate}
-  .dotart svg text{font:9.5px ui-monospace,monospace;fill:currentColor}
+  .dotart svg text{font:12px ui-monospace,monospace;fill:currentColor}
   .dotart-cap{text-align:center}
   @keyframes dotglow{from{opacity:.82}to{opacity:1}}
   .hero{padding:64px 10px 44px;text-align:${heroAlign}}
@@ -448,6 +465,41 @@ function compile(source) {
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:${radius}}
   hr{border:0;border-top:2px solid ${theme.line};margin:40px 0}
   .space{height:26px}.big-space{height:72px}
+
+  .label{font:600 12px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:${acc};margin:76px 0 12px;text-align:left}
+  .band-head{text-align:left;max-width:860px;margin:14px 0 22px}
+  .band-head h2{font-size:clamp(32px,5vw,54px);letter-spacing:-.03em;line-height:1.08;margin:0 0 14px}
+  .band-head p{color:${theme.muted};font-size:20px;margin:0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;text-align:left}
+  .chips span{border:1px solid ${theme.line};border-radius:999px;padding:6px 15px;font:600 13px ui-monospace,monospace;color:${theme.muted};background:${theme.card}}
+  .terminal{background:#050805;border:1px solid #262626;border-radius:14px;text-align:left;overflow:hidden;margin:26px 0}
+  .term-head{padding:11px 16px;border-bottom:1px solid #1e1e1e;color:#8a8a8a;font:12px ui-monospace,monospace;display:flex;gap:8px;align-items:center}
+  .term-head i{width:10px;height:10px;border-radius:50%;background:#2e2e2e;display:inline-block}
+  .terminal pre{background:none;border:0;margin:0;color:#d9ffd2;font:14px/1.75 ui-monospace,monospace}
+  .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:${theme.line};border:1px solid ${theme.line};border-radius:14px;overflow:hidden;margin:26px 0;text-align:left}
+  .dash div{background:${theme.card};padding:22px}
+  .dash strong{display:block;font-size:34px;letter-spacing:-.02em}
+  .dash span{color:${theme.muted};font:600 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+  .lightband{width:100vw;margin:80px calc(50% - 50vw);padding:76px max(22px,calc(50vw - 538px));background:#e9eee5;color:#101510;text-align:left}
+  .lightband .card{background:#f5f8f2;border-color:#d3dccf;color:#101510}
+  .lightband .card p,.lightband .muted,.lightband .small,.lightband .band-head p{color:#5a665a}
+  .lightband blockquote{border-color:${acc};color:#101510;max-width:none;font-size:clamp(24px,3.4vw,36px);line-height:1.35}
+  .lightband .logos{color:#101510;opacity:.6;justify-content:space-between}
+  .numrow{display:grid;grid-template-columns:70px 1fr 1.25fr;gap:26px;padding:32px 0;border-top:1px solid ${theme.line};text-align:left;align-items:start}
+  .numrow b{font:600 15px ui-monospace,monospace;color:${acc}}
+  .numrow h3{font-size:25px;letter-spacing:-.02em}
+  .numrow p{color:${theme.muted};margin:0}
+  @media(max-width:720px){.numrow{grid-template-columns:42px 1fr}.numrow p{grid-column:2}}
+  .bigcta{text-align:center;padding:96px 10px 26px}
+  .bigcta h2{font-size:clamp(42px,6.5vw,68px);letter-spacing:-.035em;line-height:1.05;margin:0 0 16px}
+  .bigcta p{color:${theme.muted};font-size:20px}
+  .footcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:30px;text-align:left;margin:56px 0 24px;padding-top:44px;border-top:1px solid ${theme.line}}
+  .footcols h4{font:600 11px ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:${theme.muted};margin:0 0 14px}
+  .footcols a{display:block;color:${esc(pageFg)};text-decoration:none;padding:5px 0;font-size:15px;opacity:.85}
+  .update-card{overflow:hidden;padding:0}
+  .update-card .wave{height:118px;background:radial-gradient(420px 120px at 20% 120%,${acc}cc,transparent),radial-gradient(420px 140px at 85% -20%,${acc2}99,transparent),linear-gradient(120deg,#0a140a,#173d17)}
+  .update-card .in{padding:22px}
+  .dotart figcaption{font:600 11px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:${theme.muted};margin-top:8px}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
   .reveal.in{opacity:1;transform:none}
   .grid,.gallery{gap:${knob.gap}px}
@@ -477,7 +529,7 @@ function compile(source) {
   .hero h1 .accent{color:${acc}}
   .hero-sub{color:#c7c7c7;max-width:790px;font-size:clamp(19px,2.6vw,23px);line-height:1.45}
   .hero-btns .btn{background:#fff;color:#000;box-shadow:none;padding:16px 36px;font-weight:600}
-  .hero-btns .btn.ghost{background:#161616;color:#fff;border:1px solid #333}
+  .hero-btns .btn.ghost,.hero-btns .btn.dark{background:#161616;color:#fff;border:1px solid #333}
   .logos{justify-content:space-between;color:#e5e5e5;opacity:.55;font-size:27px;margin:54px 6px 12px}
   .logos span:nth-child(2){font-family:Georgia,serif;font-weight:500;letter-spacing:.16em}
   .logos span:nth-child(3){font-size:19px;letter-spacing:.2em}
