@@ -61,6 +61,10 @@ function compile(source) {
   let tpl = null;
   let bg = "", fg = "", accent = "", center = false;
   let fontName = "", darkToggle = false;
+  // fine control knobs, all optional
+  const knob = { gap: 18, pad: 0, width: 0, radius: "", cols: 0, anim: "fade", hover: "lift", align: "", customCss: "", gradient: "", bgImage: "", shadow: "", sticky: true };
+  const stack = []; // open row / box / grid containers
+  let pendingClass = "", pendingId = "";
   const body = [];
   let group = null; // lines that sit side by side, like feature cards
 
@@ -80,6 +84,14 @@ function compile(source) {
   function addGroup(kind, html) {
     if (!group || group.kind !== kind) { flush(); group = { kind, items: [] }; }
     group.items.push(html);
+  }
+
+  function push(html) {
+    if (pendingClass || pendingId) {
+      html = `<div${pendingId ? ` id="${esc(pendingId)}"` : ""}${pendingClass ? ` class="${esc(pendingClass)}"` : ""}>${html}</div>`;
+      pendingClass = ""; pendingId = "";
+    }
+    body.push(html);
   }
 
   for (const raw of String(source).split("\n")) {
@@ -107,35 +119,62 @@ function compile(source) {
     else if (word === "center") center = text.toLowerCase() !== "no";
     else if (word === "darkmode") darkToggle = text.toLowerCase() !== "no";
 
+    else if (word === "gap") knob.gap = Math.max(0, Math.min(120, parseInt(text) || 18));
+    else if (word === "pad") knob.pad = Math.max(0, Math.min(200, parseInt(text) || 0));
+    else if (word === "width") knob.width = Math.max(320, Math.min(1800, parseInt(text) || 0));
+    else if (word === "radius") knob.radius = (parseInt(text) || 0) + "px";
+    else if (word === "columns" || word === "cols") knob.cols = Math.max(1, Math.min(6, parseInt(text) || 0));
+    else if (word === "anim" || word === "animation") knob.anim = text.toLowerCase();
+    else if (word === "hover") knob.hover = text.toLowerCase();
+    else if (word === "align") knob.align = ["left","center","right"].includes(text.toLowerCase()) ? text.toLowerCase() : "";
+    else if (word === "shadow") knob.shadow = text.toLowerCase();
+    else if (word === "sticky") knob.sticky = text.toLowerCase() !== "no";
+    else if (word === "gradient") knob.gradient = parts.map(okColor).filter(Boolean).join(",");
+    else if (word === "bgimage") knob.bgImage = safeUrl(text);
+    else if (word === "class") pendingClass = text.replace(/[^a-zA-Z0-9 _-]/g, "");
+    else if (word === "id") pendingId = text.replace(/[^a-zA-Z0-9_-]/g, "");
+    else if (word === "css" || word === "style") {
+      // escape hatch for masters, dangerous bits stripped
+      knob.customCss += "\n" + text.replace(/[<>]/g, "").replace(/@import[^;]+;?/gi, "")
+        .replace(/expression\s*\([^)]*\)/gi, "").replace(/javascript:/gi, "");
+    }
+    else if (word === "row") { stack.push("row"); push(`<div class="row-flex">`); }
+    else if (word === "col" || word === "column") { stack.push("col"); push(`<div class="col-flex">`); }
+    else if (word === "box") { stack.push("box"); push(`<div class="box">`); }
+    else if (word === "grid") { stack.push("grid"); push(`<div class="grid" style="grid-template-columns:repeat(${Math.max(1, Math.min(6, parseInt(text) || 3))},1fr)">`); }
+    else if (word === "end") {
+      if (stack.length) { stack.pop(); body.push("</div>"); }
+      else warnings.push("end** with nothing open");
+    }
     else if (word === "nav") {
       const links = parts.slice(1).map(p => {
         const bits = p.split(/\s+/); const url = bits.length > 1 ? bits.pop() : "#";
         return `<a href="${safeUrl(url)}">${pretty(bits.join(" ") || url)}</a>`;
       }).join("");
-      body.push(`<nav class="nav"><a class="logo" href="#">${pretty(parts[0])}</a><button class="burger" aria-label="menu">☰</button><div class="nav-links">${links}</div></nav>`);
+      push(`<nav class="nav"><a class="logo" href="#">${pretty(parts[0])}</a><button class="burger" aria-label="menu">☰</button><div class="nav-links">${links}</div></nav>`);
     }
-    else if (word === "banner") body.push(`<div class="banner">${pretty(parts[0])}${parts[1] ? ` <a href="${safeUrl(parts[2])}">${pretty(parts[1])} →</a>` : ""}</div>`);
+    else if (word === "banner") push(`<div class="banner">${pretty(parts[0])}${parts[1] ? ` <a href="${safeUrl(parts[2])}">${pretty(parts[1])} →</a>` : ""}</div>`);
     else if (word === "hero") {
-      body.push(`<section class="hero reveal"><h1>${pretty(parts[0])}</h1>${parts[1] ? `<p class="hero-sub">${pretty(parts[1])}</p>` : ""}<div class="hero-btns">${parts[2] ? `<a class="btn" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}${parts[4] ? `<a class="btn ghost" href="${safeUrl(parts[5])}">${pretty(parts[4])}</a>` : ""}</div></section>`);
+      push(`<section class="hero reveal"><h1>${pretty(parts[0])}</h1>${parts[1] ? `<p class="hero-sub">${pretty(parts[1])}</p>` : ""}<div class="hero-btns">${parts[2] ? `<a class="btn" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}${parts[4] ? `<a class="btn ghost" href="${safeUrl(parts[5])}">${pretty(parts[4])}</a>` : ""}</div></section>`);
     }
-    else if (word === "badge") body.push(`<div class="badge reveal">✦ ${pretty(text)}</div>`);
-    else if (word === "section") body.push(`<div class="section-head reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}</div>`);
-    else if (word === "heading") body.push(`<h1 class="reveal">${pretty(text)}</h1>`);
-    else if (word === "sub") body.push(`<h2 class="reveal">${pretty(text)}</h2>`);
-    else if (word === "text") body.push(`<p class="reveal">${pretty(text)}</p>`);
-    else if (word === "bold") body.push(`<p class="reveal"><strong>${pretty(text)}</strong></p>`);
-    else if (word === "small") body.push(`<p class="small">${pretty(text)}</p>`);
-    else if (word === "quote") body.push(`<blockquote class="reveal">${pretty(parts[0])}${parts[1] ? `<cite>— ${pretty(parts[1])}</cite>` : ""}</blockquote>`);
-    else if (word === "code") body.push(`<pre class="reveal">${esc(text.replace(/\\n/g, "\n"))}</pre>`);
-    else if (word === "emoji") body.push(`<div class="big">${esc(text)}</div>`);
-    else if (word === "list") body.push(`<ul class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ul>`);
-    else if (word === "numbered") body.push(`<ol class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ol>`);
-    else if (word === "button") body.push(`<a class="btn reveal" href="${safeUrl(parts[1])}">${pretty(parts[0])}</a>`);
-    else if (word === "ghost") body.push(`<a class="btn ghost reveal" href="${safeUrl(parts[1])}">${pretty(parts[0])}</a>`);
-    else if (word === "link") body.push(`<p><a href="${safeUrl(parts[1])}">${pretty(parts[0])}</a></p>`);
-    else if (word === "image") body.push(`<img class="reveal" src="${safeUrl(parts[0])}" alt="${esc(parts[1] || "")}" loading="lazy">`);
-    else if (word === "line") body.push("<hr>");
-    else if (word === "space") body.push(`<div class="space ${text === "big" ? "big-space" : ""}"></div>`);
+    else if (word === "badge") push(`<div class="badge reveal">✦ ${pretty(text)}</div>`);
+    else if (word === "section") push(`<div class="section-head reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}</div>`);
+    else if (word === "heading") push(`<h1 class="reveal">${pretty(text)}</h1>`);
+    else if (word === "sub") push(`<h2 class="reveal">${pretty(text)}</h2>`);
+    else if (word === "text") push(`<p class="reveal">${pretty(text)}</p>`);
+    else if (word === "bold") push(`<p class="reveal"><strong>${pretty(text)}</strong></p>`);
+    else if (word === "small") push(`<p class="small">${pretty(text)}</p>`);
+    else if (word === "quote") push(`<blockquote class="reveal">${pretty(parts[0])}${parts[1] ? `<cite>— ${pretty(parts[1])}</cite>` : ""}</blockquote>`);
+    else if (word === "code") push(`<pre class="reveal">${esc(text.replace(/\\n/g, "\n"))}</pre>`);
+    else if (word === "emoji") push(`<div class="big">${esc(text)}</div>`);
+    else if (word === "list") push(`<ul class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ul>`);
+    else if (word === "numbered") push(`<ol class="reveal">${text.split(",").map(i => `<li>${pretty(i.trim())}</li>`).join("")}</ol>`);
+    else if (word === "button") push(`<a class="btn reveal" href="${safeUrl(parts[1])}">${pretty(parts[0])}</a>`);
+    else if (word === "ghost") push(`<a class="btn ghost reveal" href="${safeUrl(parts[1])}">${pretty(parts[0])}</a>`);
+    else if (word === "link") push(`<p><a href="${safeUrl(parts[1])}">${pretty(parts[0])}</a></p>`);
+    else if (word === "image") push(`<img class="reveal" src="${safeUrl(parts[0])}" alt="${esc(parts[1] || "")}" loading="lazy">`);
+    else if (word === "line") push("<hr>");
+    else if (word === "space") push(`<div class="space ${text === "big" ? "big-space" : ""}"></div>`);
 
     else if (word === "card" || word === "feature") {
       addGroup(word, `<div class="card"><h3>${pretty(parts[0])}</h3><p>${pretty(parts[1] || "")}</p>${parts[2] ? `<a href="${safeUrl(parts[3] || parts[2])}">${pretty(parts[3] ? parts[2] : "Learn more")} →</a>` : ""}</div>`);
@@ -162,53 +201,54 @@ function compile(source) {
     else if (word === "gallery") addGroup("gallery", `<figure><img src="${safeUrl(parts[0])}" alt="${esc(parts[1] || "")}" loading="lazy">${parts[1] ? `<figcaption>${pretty(parts[1])}</figcaption>` : ""}</figure>`);
     else if (word === "logos") addGroup("logos", text.split(",").map(n => `<span>${pretty(n.trim())}</span>`).join(""));
 
-    else if (word === "cta") body.push(`<section class="cta reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}${parts[2] ? `<a class="btn light" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}</section>`);
+    else if (word === "cta") push(`<section class="cta reveal"><h2>${pretty(parts[0])}</h2>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}${parts[2] ? `<a class="btn light" href="${safeUrl(parts[3])}">${pretty(parts[2])}</a>` : ""}</section>`);
     else if (word === "form") {
       const fields = (parts[1] || "Name, Email, Message").split(",").map(f => f.trim()).filter(Boolean);
       const inputs = fields.map(f => /message|msg/i.test(f)
         ? `<label>${esc(f)}<textarea name="${esc(f)}" rows="4" required></textarea></label>`
         : `<label>${esc(f)}<input name="${esc(f)}" type="${/email/i.test(f) ? "email" : /phone|tel/i.test(f) ? "tel" : "text"}" required></label>`).join("");
-      body.push(`<form class="form reveal" data-meow-form><h3>${pretty(parts[0] || "Contact us")}</h3>${inputs}<button class="btn" type="submit">${pretty(parts[2] || "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>`);
+      push(`<form class="form reveal" data-meow-form><h3>${pretty(parts[0] || "Contact us")}</h3>${inputs}<button class="btn" type="submit">${pretty(parts[2] || "Send")}</button><p class="form-ok" hidden>Thanks! We got your message 🎉</p></form>`);
     }
-    else if (word === "newsletter") body.push(`<form class="form newsletter reveal" data-meow-form><h3>${pretty(parts[0] || "Join our newsletter")}</h3>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">${pretty(parts[2] || "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>`);
+    else if (word === "newsletter") push(`<form class="form newsletter reveal" data-meow-form><h3>${pretty(parts[0] || "Join our newsletter")}</h3>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}<div class="row"><input type="email" placeholder="you@email.com" required><button class="btn" type="submit">${pretty(parts[2] || "Join")}</button></div><p class="form-ok" hidden>You are in 🎉</p></form>`);
     else if (word === "modal" || word === "popup") {
       const id = "m" + Math.abs([...text].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
-      body.push(`<button class="btn reveal" data-open="${id}">${pretty(parts[0])}</button><dialog id="${id}" class="modal"><button class="modal-x" data-close aria-label="close">✕</button><h3>${pretty(parts[1] || "")}</h3><p>${pretty(parts[2] || "")}</p>${parts[3] ? `<a class="btn" href="${safeUrl(parts[4])}">${pretty(parts[3])}</a>` : ""}</dialog>`);
+      push(`<button class="btn reveal" data-open="${id}">${pretty(parts[0])}</button><dialog id="${id}" class="modal"><button class="modal-x" data-close aria-label="close">✕</button><h3>${pretty(parts[1] || "")}</h3><p>${pretty(parts[2] || "")}</p>${parts[3] ? `<a class="btn" href="${safeUrl(parts[4])}">${pretty(parts[3])}</a>` : ""}</dialog>`);
     }
     else if (word === "table") {
       const rows = text.split(";").map(r => r.split(",").map(c => c.trim()));
       const head = rows[0].map(c => `<th>${pretty(c)}</th>`).join("");
       const rest = rows.slice(1).map(r => `<tr>${r.map(c => `<td>${pretty(c)}</td>`).join("")}</tr>`).join("");
-      body.push(`<div class="table-wrap reveal"><table><tr>${head}</tr>${rest}</table></div>`);
+      push(`<div class="table-wrap reveal"><table><tr>${head}</tr>${rest}</table></div>`);
     }
     else if (word === "progress") {
       const n = Math.max(0, Math.min(100, parseInt(parts[1]) || 0));
-      body.push(`<div class="progress reveal"><div class="progress-top"><span>${pretty(parts[0])}</span><span>${n}%</span></div><div class="bar"><i style="width:${n}%"></i></div></div>`);
+      push(`<div class="progress reveal"><div class="progress-top"><span>${pretty(parts[0])}</span><span>${n}%</span></div><div class="bar"><i style="width:${n}%"></i></div></div>`);
     }
-    else if (word === "countdown") body.push(`<div class="countdown reveal" data-countdown="${esc(text)}"><div><strong data-d>0</strong><span>days</span></div><div><strong data-h>0</strong><span>hours</span></div><div><strong data-m>0</strong><span>mins</span></div><div><strong data-s>0</strong><span>secs</span></div></div>`);
-    else if (word === "search") body.push(`<input class="search reveal" type="search" placeholder="${esc(text || "Search...")}" data-search>`);
+    else if (word === "countdown") push(`<div class="countdown reveal" data-countdown="${esc(text)}"><div><strong data-d>0</strong><span>days</span></div><div><strong data-h>0</strong><span>hours</span></div><div><strong data-m>0</strong><span>mins</span></div><div><strong data-s>0</strong><span>secs</span></div></div>`);
+    else if (word === "search") push(`<input class="search reveal" type="search" placeholder="${esc(text || "Search...")}" data-search>`);
     else if (word === "socials") {
       const links = text.split(",").map(s => { const b = s.trim().split(/\s+/); const u = b.pop(); return `<a href="${safeUrl(u)}">${pretty(b.join(" ") || u)}</a>`; }).join("");
-      body.push(`<div class="socials reveal">${links}</div>`);
+      push(`<div class="socials reveal">${links}</div>`);
     }
     else if (word === "footer") {
       const links = parts.slice(2).map(p => { const b = p.split(/\s+/); const u = b.length > 1 ? b.pop() : "#"; return `<a href="${safeUrl(u)}">${pretty(b.join(" ") || u)}</a>`; }).join("");
-      body.push(`<footer class="footer"><strong>${pretty(parts[0])}</strong>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}<div class="footer-links">${links}</div><small>© ${new Date().getFullYear()} ${pretty(parts[0])} · Made with MeowScript</small></footer>`);
+      push(`<footer class="footer"><strong>${pretty(parts[0])}</strong>${parts[1] ? `<p>${pretty(parts[1])}</p>` : ""}<div class="footer-links">${links}</div><small>© ${new Date().getFullYear()} ${pretty(parts[0])} · Made with MeowScript</small></footer>`);
     }
     else if (word === "video") {
       const yt = text.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
-      if (yt) body.push(`<div class="video reveal"><iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen loading="lazy"></iframe></div>`);
-      else body.push(`<video class="reveal" controls src="${safeUrl(text)}"></video>`);
+      if (yt) push(`<div class="video reveal"><iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen loading="lazy"></iframe></div>`);
+      else push(`<video class="reveal" controls src="${safeUrl(text)}"></video>`);
     }
     else warnings.push("unknown word: " + word);
   }
   flush();
+  while (stack.length) { stack.pop(); body.push("</div>"); }
 
   const pageBg = bg || theme.bg, pageFg = fg || theme.fg;
   const acc = accent || theme.accent, acc2 = theme.accent2 || acc;
-  const radius = (tpl && tpl.radius) || "18px";
+  const radius = knob.radius || (tpl && tpl.radius) || "18px";
   const font = fonts[fontName] || ["system-ui", ""];
-  const wide = tpl && tpl.narrow ? "820px" : "1120px";
+  const wide = knob.width ? knob.width + "px" : tpl && tpl.narrow ? "820px" : "1120px";
   const heroAlign = tpl && tpl.hero === "left" ? "left" : "center";
 
   const css = `
@@ -217,7 +257,9 @@ function compile(source) {
   body{margin:0;font-family:${font[0]},system-ui,sans-serif;background:${esc(pageBg)};color:${esc(pageFg)};line-height:1.6}
   ${tpl && tpl.grid ? `body{background-image:linear-gradient(${theme.line} 1px,transparent 1px),linear-gradient(90deg,${theme.line} 1px,transparent 1px);background-size:44px 44px}` : ""}
   ${tpl && tpl.glow ? `body{background:radial-gradient(900px 500px at 50% -10%,${acc}55,transparent),${esc(pageBg)}}` : ""}
-  main{max-width:${wide};margin:0 auto;padding:0 22px 80px;${center ? "text-align:center;" : ""}}
+  ${knob.gradient ? `body{background:linear-gradient(135deg,${knob.gradient})}` : ""}
+  ${knob.bgImage && knob.bgImage !== "#" ? `body{background-image:url(${knob.bgImage});background-size:cover;background-attachment:fixed}` : ""}
+  main{max-width:${wide};${knob.pad ? `padding-top:${knob.pad}px;` : ""}${knob.align ? `text-align:${knob.align};` : ""}margin:0 auto;padding:0 22px 80px;${center ? "text-align:center;" : ""}}
   h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.02em;margin:.35em 0}
   h2{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:1.4em 0 .4em}
   h3{font-size:21px;margin:0 0 8px}
@@ -331,6 +373,17 @@ function compile(source) {
   .space{height:26px}.big-space{height:72px}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
   .reveal.in{opacity:1;transform:none}
+  .grid,.gallery{gap:${knob.gap}px}
+  ${knob.cols ? `.grid{grid-template-columns:repeat(${knob.cols},1fr)} @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}} @media(max-width:560px){.grid{grid-template-columns:1fr}}` : ""}
+  .row-flex{display:flex;gap:${knob.gap}px;flex-wrap:wrap;align-items:stretch;margin:22px 0;text-align:left}
+  .row-flex>*{flex:1 1 240px}
+  .col-flex{display:flex;flex-direction:column;gap:${knob.gap}px}
+  .box{background:${theme.card};border:1px solid ${theme.line};border-radius:${radius};padding:30px;margin:24px 0;text-align:left}
+  ${knob.hover === "none" ? ".card:hover{transform:none}" : knob.hover === "zoom" ? ".card:hover{transform:scale(1.04)}" : knob.hover === "glow" ? `.card:hover{transform:none;box-shadow:0 0 0 2px ${acc},0 18px 44px ${acc}55}` : ""}
+  ${knob.shadow === "none" ? ".card,.form{box-shadow:none}" : knob.shadow === "big" ? ".card{box-shadow:0 28px 60px rgba(0,0,0,.22)}" : ""}
+  ${knob.sticky ? "" : ".nav{position:static}"}
+  ${knob.anim === "none" ? ".reveal{opacity:1;transform:none;transition:none}" : knob.anim === "slide" ? ".reveal{transform:translateX(-34px)}" : knob.anim === "zoom" ? ".reveal{transform:scale(.92)}" : knob.anim === "bounce" ? ".reveal{transform:translateY(34px)} .reveal.in{transition:opacity .6s,transform .7s cubic-bezier(.2,1.6,.4,1)}" : ""}
+  ${knob.customCss}
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
   @media (max-width:720px){
     .burger{display:block;margin-left:auto}
