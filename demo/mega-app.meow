@@ -1,0 +1,23 @@
+title**MeowApp - everything in one file**
+desc**Auth, database, chat, shop, poll, upload, admin. Double-digit lines.**
+template**social**
+banner**One file. Whole full-stack app. | See how | #**
+nav**MeowApp | Feed # | Chat # | Shop # | Login #**
+hero**One file. Whole app. | Accounts, database, realtime chat, shop, backend. Every feature is one line. | Try it | #**
+auth**email**
+profile**yes**
+posts**yes**
+chat**general | Live chat**
+product**Cat tee | ₹699 | https://picsum.photos/seed/tee/500/400**
+product**Rocket hoodie | ₹1299 | https://picsum.photos/seed/hoodie/500/400**
+cart**yes**
+poll**Best feature? | Chat, Shop, Posts, Upload**
+upload**Share a photo**
+todo**yes**
+booking**Book a demo**
+api**hello | Hello from your MeowScript backend**
+likes**yes**
+live**visitors**
+bot**Hi! Ask about price or backend | price: Free to start; backend: It is already running**
+admin**yes**
+footer**MeowApp | one line each**
