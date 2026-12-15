@@ -1,0 +1,8 @@
+{
+  "description": "Make a website the easy way - heading**Hello** becomes a real web page",
+  "homepage": "https://meowscript.vercel.app",
+  "license": "MIT",
+  "main": "meow.js",
+  "name": "meowscript-lang",
+  "version": "0.1.0"
+}
