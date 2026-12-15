@@ -1,0 +1,18 @@
+title**The Slow Web**
+desc**Notes on building calm software**
+template**blog**
+nav**The Slow Web | Essays # | About # | Subscribe #**
+badge**Weekly essay**
+heading**Software should feel calm**
+small**By Sam · 5 min read**
+text**Most apps shout. Badges, popups, red dots everywhere. This essay is about building the opposite: tools that wait quietly until you need them.**
+quote**Calm is a feature | Every good designer**
+sub**Start with less**
+text**Every button you remove is a decision your user does not have to make. Fewer choices, faster people.**
+list**One main action per screen, Words a kid understands, No popups, ever**
+sub**Speed is kindness**
+text**A page that loads in a blink respects your time. A page that loads slowly steals it, one second at a time.**
+tab**Short version | Less stuff, faster pages, calm users**
+tab**Long version | Audit every screen, delete half the buttons, then measure again**
+newsletter**One essay a week | Read by 4,000 calm builders | Subscribe**
+footer**The Slow Web | Calm software notes | Essays # | About #**
