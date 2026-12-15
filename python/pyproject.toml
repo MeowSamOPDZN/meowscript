@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meowscript"
+version = "0.1.0"
+description = "Make a website the easy way - heading**Hello** becomes a real web page"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Meowqara" }]
+requires-python = ">=3.8"
+
+[project.scripts]
+meow = "meowscript.__main__:main"
+
+[project.urls]
+Homepage = "https://meowscript.vercel.app"
+
+[tool.setuptools]
+packages = ["meowscript"]
