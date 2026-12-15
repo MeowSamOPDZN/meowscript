@@ -21,7 +21,7 @@ Learn the whole language in one hour.
 
 ## Try it
 
-Playground and docs: https://meowscript.vercel.app
+Playground and docs: https://meowscript-two.vercel.app
 
 ## Python
 
